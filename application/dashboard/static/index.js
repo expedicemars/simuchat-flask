@@ -13,10 +13,30 @@ const splitOptions = {
 function refreshColumns() {
     horizontalSplit?.destroy();
 
-    horizontalSplit = Split([...dashboard.children], {
+    const columns = [...dashboard.querySelectorAll(":scope > .column")];
+    if (columns.length === 0) {
+        horizontalSplit = null;
+        return;
+    }
+
+    horizontalSplit = Split(columns, {
         ...splitOptions,
         direction: "horizontal"
     });
+}
+
+function updateEmptyState(container, itemSelector, stateClass, text) {
+    const hasItems = container.querySelector(itemSelector);
+    const state = container.querySelector(`:scope > .${stateClass}`);
+
+    if (hasItems) {
+        state?.remove();
+    } else if (!state) {
+        const emptyState = document.createElement("div");
+        emptyState.className = `empty-state ${stateClass}`;
+        emptyState.textContent = text;
+        container.appendChild(emptyState);
+    }
 }
 
 document.getElementById("add-column").onclick = addColumn;
@@ -30,10 +50,18 @@ function addColumn() {
             <button class="add dashboard-button">+ Modul</button>
             <button class="remove dashboard-button dashboard-button-remove">×</button>
         </header>
-        <div class="modules"></div>
+        <div class="modules">
+            <div class="empty-state modules-empty-state">Není tu žádný modul. Přidej ho tlačítkem v hlavičce.</div>
+        </div>
     `;
 
     dashboard.appendChild(column);
+    updateEmptyState(
+        dashboard,
+        ":scope > .column",
+        "dashboard-empty-state",
+        "Není tu žádný sloupec. Přidej ho tlačítkem v hlavičce."
+    );
     refreshColumns();
 
     const container = column.querySelector(".modules");
@@ -42,7 +70,13 @@ function addColumn() {
     function refreshModules() {
         verticalSplit?.destroy();
 
-        verticalSplit = Split([...container.children], {
+        const panels = [...container.querySelectorAll(":scope > .module")];
+        if (panels.length === 0) {
+            verticalSplit = null;
+            return;
+        }
+
+        verticalSplit = Split(panels, {
             ...splitOptions,
             direction: "vertical"
         });
@@ -65,24 +99,40 @@ function addColumn() {
                 </select>
                 <button>×</button>
             </header>
-            <iframe></iframe>
+            <div class="empty-state module-empty-state">Vyber modul výše.</div>
+            <iframe hidden></iframe>
         `;
 
         panel.querySelector("select").onchange = (event) => {
-            panel.querySelector("iframe").src =
-                event.target.value || "about:blank";
+            const iframe = panel.querySelector("iframe");
+            const emptyState = panel.querySelector(".module-empty-state");
+            iframe.src = event.target.value || "about:blank";
+            iframe.hidden = !event.target.value;
+            emptyState.hidden = Boolean(event.target.value);
         };
 
         panel.querySelector("button").onclick = () => {
             verticalSplit?.destroy();
             verticalSplit = null;
             panel.remove();
+            updateEmptyState(
+                container,
+                ":scope > .module",
+                "modules-empty-state",
+                "Není tu žádný modul. Přidej ho tlačítkem v hlavičce."
+            );
             refreshModules();
         };
 
         verticalSplit?.destroy();
         verticalSplit = null;
         container.appendChild(panel);
+        updateEmptyState(
+            container,
+            ":scope > .module",
+            "modules-empty-state",
+            "Není tu žádný modul. Přidej ho tlačítkem v hlavičce."
+        );
         refreshModules();
     };
 
@@ -91,8 +141,19 @@ function addColumn() {
         horizontalSplit?.destroy();
         horizontalSplit = null;
         column.remove();
+        updateEmptyState(
+            dashboard,
+            ":scope > .column",
+            "dashboard-empty-state",
+            "Není tu žádný sloupec. Přidej ho tlačítkem v hlavičce."
+        );
         refreshColumns();
     };
 }
 
-addColumn();
+updateEmptyState(
+    dashboard,
+    ":scope > .column",
+    "dashboard-empty-state",
+    "Není tu žádný sloupec. Přidej ho tlačítkem v hlavičce."
+);
