@@ -48,7 +48,7 @@ function addColumn() {
     column.innerHTML = `
         <header class="column-header">  
             <button class="add dashboard-button">+ Modul</button>
-            <button class="remove dashboard-button dashboard-button-remove">Odebrat sloupec</button>
+            <button class="remove dashboard-button dashboard-button-remove">- Sloupec</button>
         </header>
         <div class="modules">
             <div class="empty-state modules-empty-state">Není tu žádný modul. Přidej ho tlačítkem v hlavičce.</div>
@@ -97,7 +97,7 @@ function addColumn() {
                         )
                         .join("")}
                 </select>
-                <button class="dashboard-button dashboard-button-remove">Odebrat modul</button>
+                <button class="dashboard-button dashboard-button-remove">- Modul</button>
             </header>
             <div class="empty-state module-empty-state">Vyber modul výše.</div>
             <iframe hidden></iframe>
