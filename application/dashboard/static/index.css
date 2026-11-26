@@ -34,7 +34,32 @@ body {
 
 .module-select {
     flex: 1;
+    min-width: 0;
     margin-right: 5px;
+    padding: 5px 30px 5px 8px;
+    border: 1px solid #555;
+    border-radius: 4px;
+    color: #eee;
+    background-color: #202020;
+    color-scheme: dark;
+    font: inherit;
+    cursor: pointer;
+    appearance: none;
+}
+
+.module-select:hover {
+    border-color: #888;
+}
+
+.module-select:focus-visible {
+    border-color: #00a82a;
+    outline: 2px solid #00a82a;
+    outline-offset: 1px;
+}
+
+.module-select option {
+    color: #eee;
+    background-color: #202020;
 }
 
 .dashboard-button {
