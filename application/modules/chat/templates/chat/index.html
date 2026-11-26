@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EM Komunikace</title>
+    <script src="{{url_for('chat.static', filename='socketio_downloaded.js')}}"></script>
+    <script src="{{url_for('chat.static', filename='bootstrap.bundle.js')}}"></script>
+    <link rel="stylesheet" href="{{url_for('chat.static', filename='bootstrap.css')}}">
+    <link rel="stylesheet" href="{{url_for('chat.static', filename='style.css')}}">
+    <link rel="icon" href="{{ url_for('chat.static', filename='favicon.ico')}}">
+</head>
+<body class="{% block body_class %}page-body{% endblock %}">
+    {% block content %}
+    {% endblock %}
+</body>
+</html>

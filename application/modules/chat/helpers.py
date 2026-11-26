@@ -1,5 +1,5 @@
 import socket
-from application.settings_handling import get_datetime_zacatku
+from ...settings_handling import get_datetime_zacatku
 from datetime import datetime
 
 

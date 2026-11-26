@@ -1,7 +1,6 @@
-import http_get from "./http_get.js"
 let socketio = io()
 
-let chat_data = JSON.parse(http_get("/load_chat"))
+let chat_data = await fetch("/chat/load").then(response => response.json())
 let old_messages = chat_data.last_messages
 let prodleva = chat_data.prodleva 
 let simulation_start_time = chat_data.start_time
@@ -80,10 +79,10 @@ function applyAuthorFilter() {
     })
 }
 
-function loadOlderMessages() {
+async function loadOlderMessages() {
     if (!has_older_messages || oldest_message_id === null) return
 
-    let response = JSON.parse(http_get("/load_older_messages?before_id=" + oldest_message_id))
+    let response = await fetch("/chat/load_older_messages?before_id=" + oldest_message_id).then(response => response.json())
     let previous_scroll_height = messages_div.scrollHeight
     response.messages.forEach(element => {
         createMessage(element.id, element.author, element.content, element.pretty_time, element.category, element.status, true)

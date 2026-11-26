@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <script src="{{url_for('dashboard.static', filename='split.min.js')}}"></script>
+    <link rel="stylesheet" href="{{url_for('dashboard.static', filename='index.css')}}">
+</head>
+<body>
+
+<header class="header">
+    <div>
+        EMMC Dashboard
+    </div>
+    <button id="add-column" class="dashboard-button">+ Sloupec</button>
+</header>
+
+<div id="dashboard"></div>
+<script type="module" src="{{url_for('dashboard.static', filename='index.js')}}"></script>
+</body>
+</html>

@@ -1,10 +1,10 @@
-from application.helpers import pretty_cas_zpravy
-from application import db
+from .helpers import pretty_cas_zpravy
+from ...extensions import db
 from io import BytesIO
 from openpyxl import Workbook
 from datetime import datetime
-from application import socketio
-from application.settings_handling import get_last_n
+from ...extensions import socketio
+from ...settings_handling import get_last_n
 
 
 class Message(db.Model):

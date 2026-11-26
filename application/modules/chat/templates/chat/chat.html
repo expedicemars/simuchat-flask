@@ -1,4 +1,4 @@
-{% extends "index.html" %}
+{% extends "chat/index.html" %}
 {% block body_class %}page-body chat-page{% endblock %}
 {% block content %}
 
@@ -31,7 +31,7 @@
                     <button class="btn custom-button" type="button">Zpět do admin sekce</button>
                 </a>
             {% else %}
-                <a href="/">
+                <a href="/chat">
                     <button class="btn custom-button" type="button">Vybrat člena</button>
                 </a>
             {% endif %}
@@ -60,6 +60,6 @@
 
 </section>
 
-<script type="module" src="{{url_for('static', filename='chat.js')}}"></script>
+<script type="module" src="{{url_for('chat.static', filename='chat.js')}}"></script>
 
 {% endblock %}
