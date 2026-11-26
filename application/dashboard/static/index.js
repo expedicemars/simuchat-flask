@@ -46,9 +46,9 @@ function addColumn() {
     column.className = "column";
 
     column.innerHTML = `
-        <header> 
+        <header class="column-header">  
             <button class="add dashboard-button">+ Modul</button>
-            <button class="remove dashboard-button dashboard-button-remove">×</button>
+            <button class="remove dashboard-button dashboard-button-remove">Odebrat sloupec</button>
         </header>
         <div class="modules">
             <div class="empty-state modules-empty-state">Není tu žádný modul. Přidej ho tlačítkem v hlavičce.</div>
@@ -60,7 +60,7 @@ function addColumn() {
         dashboard,
         ":scope > .column",
         "dashboard-empty-state",
-        "Není tu žádný sloupec. Přidej ho tlačítkem v hlavičce."
+        "Není tu žádný sloupec. Přidej ho tlačítkem v hlavičce. Do sloupců můžeš přidávat jednotlivé moduly."
     );
     refreshColumns();
 
@@ -87,8 +87,8 @@ function addColumn() {
         panel.className = "module";
 
         panel.innerHTML = `
-            <header>
-                <select>
+            <header class="module-header">
+                <select class="module-select">
                     <option value="">Vyber modul</option>
                     ${modules
                         .map(
@@ -97,7 +97,7 @@ function addColumn() {
                         )
                         .join("")}
                 </select>
-                <button>×</button>
+                <button class="dashboard-button dashboard-button-remove">Odebrat modul</button>
             </header>
             <div class="empty-state module-empty-state">Vyber modul výše.</div>
             <iframe hidden></iframe>
@@ -145,7 +145,7 @@ function addColumn() {
             dashboard,
             ":scope > .column",
             "dashboard-empty-state",
-            "Není tu žádný sloupec. Přidej ho tlačítkem v hlavičce."
+            "Není tu žádný sloupec. Přidej ho tlačítkem v hlavičce. Do sloupců můžeš přidávat jednotlivé moduly."
         );
         refreshColumns();
     };
@@ -155,5 +155,5 @@ updateEmptyState(
     dashboard,
     ":scope > .column",
     "dashboard-empty-state",
-    "Není tu žádný sloupec. Přidej ho tlačítkem v hlavičce."
+    "Není tu žádný sloupec. Přidej ho tlačítkem v hlavičce. Do sloupců můžeš přidávat jednotlivé moduly."
 );
