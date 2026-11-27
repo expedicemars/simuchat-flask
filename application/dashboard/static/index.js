@@ -1,6 +1,14 @@
 let modules = await fetch("/modules").then((response) => response.json());
 
 const dashboard = document.getElementById("dashboard");
+const emptyDashboardMessage =
+    "Není tu žádný sloupec. Přidej ho tlačítkem v hlavičce. Do sloupců můžeš přidávat jednotlivé moduly.";
+const chatModule = modules.find((module) => module.name === "Chat");
+
+if (!chatModule) {
+    throw new Error("Chat module is missing from the /modules response.");
+}
+
 let horizontalSplit;
 
 const splitOptions = {
@@ -25,7 +33,7 @@ function refreshColumns() {
     });
 }
 
-function updateEmptyState(container, itemSelector, stateClass, text) {
+function updateEmptyState(container, itemSelector, stateClass, text, onAction) {
     const hasItems = container.querySelector(itemSelector);
     const state = container.querySelector(`:scope > .${stateClass}`);
 
@@ -34,14 +42,27 @@ function updateEmptyState(container, itemSelector, stateClass, text) {
     } else if (!state) {
         const emptyState = document.createElement("div");
         emptyState.className = `empty-state ${stateClass}`;
-        emptyState.textContent = text;
+        const message = document.createElement("span");
+        message.textContent = text;
+        emptyState.appendChild(message);
+
+        if (onAction) {
+            const action = document.createElement("button");
+            action.type = "button";
+            action.className = "dashboard-button dashboard-chat-shortcut";
+            action.textContent = "→ zkratka na Chat";
+            action.title = "Vytvořit sloupec s chatem";
+            action.onclick = onAction;
+            emptyState.appendChild(action);
+        }
+
         container.appendChild(emptyState);
     }
 }
 
-document.getElementById("add-column").onclick = addColumn;
+document.getElementById("add-column").onclick = () => addColumn();
 
-function addColumn() {
+function addColumn(selectedModule = null) {
     const column = document.createElement("div");
     column.className = "column";
 
@@ -60,7 +81,7 @@ function addColumn() {
         dashboard,
         ":scope > .column",
         "dashboard-empty-state",
-        "Není tu žádný sloupec. Přidej ho tlačítkem v hlavičce. Do sloupců můžeš přidávat jednotlivé moduly."
+        emptyDashboardMessage
     );
     refreshColumns();
 
@@ -82,7 +103,7 @@ function addColumn() {
         });
     }
 
-    column.querySelector(".add").onclick = () => {
+    function addModule(moduleToSelect = null) {
         const panel = document.createElement("div");
         panel.className = "module";
 
@@ -100,15 +121,16 @@ function addColumn() {
                 <button class="dashboard-button dashboard-button-remove">- Modul</button>
             </header>
             <div class="empty-state module-empty-state">Vyber modul výše.</div>
-            <iframe hidden></iframe>
+            <iframe hidden scrolling="auto"></iframe>
         `;
 
-        panel.querySelector("select").onchange = (event) => {
-            const iframe = panel.querySelector("iframe");
-            const emptyState = panel.querySelector(".module-empty-state");
-            iframe.src = event.target.value || "about:blank";
-            iframe.hidden = !event.target.value;
-            emptyState.hidden = Boolean(event.target.value);
+        const select = panel.querySelector("select");
+        const iframe = panel.querySelector("iframe");
+        const emptyState = panel.querySelector(".module-empty-state");
+        select.onchange = () => {
+            iframe.src = select.value || "about:blank";
+            iframe.hidden = !select.value;
+            emptyState.hidden = Boolean(select.value);
         };
 
         panel.querySelector("button").onclick = () => {
@@ -134,7 +156,14 @@ function addColumn() {
             "Není tu žádný modul. Přidej ho tlačítkem v hlavičce."
         );
         refreshModules();
-    };
+
+        if (moduleToSelect) {
+            select.value = moduleToSelect.url;
+            select.onchange();
+        }
+    }
+
+    column.querySelector(".add").onclick = () => addModule();
 
     column.querySelector(".remove").onclick = () => {
         verticalSplit?.destroy();
@@ -145,15 +174,25 @@ function addColumn() {
             dashboard,
             ":scope > .column",
             "dashboard-empty-state",
-            "Není tu žádný sloupec. Přidej ho tlačítkem v hlavičce. Do sloupců můžeš přidávat jednotlivé moduly."
+            emptyDashboardMessage,
+            () => addColumn(chatModule)
         );
         refreshColumns();
     };
+
+    if (selectedModule) {
+        addModule(selectedModule);
+    }
+}
+
+function addChatColumn() {
+    addColumn(chatModule);
 }
 
 updateEmptyState(
     dashboard,
     ":scope > .column",
     "dashboard-empty-state",
-    "Není tu žádný sloupec. Přidej ho tlačítkem v hlavičce. Do sloupců můžeš přidávat jednotlivé moduly."
+    emptyDashboardMessage,
+    addChatColumn
 );
