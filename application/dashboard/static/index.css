@@ -13,7 +13,17 @@ body {
     justify-content: space-between;
     align-items: center;
     padding: 5px;
-    border-bottom: 1px solid #ccc;
+    border-bottom: 5px solid #ccc;
+}
+
+.header-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.panel-headers-hidden .column-header,
+.panel-headers-hidden .module-header {
+    display: none;
 }
 
 .column-header {

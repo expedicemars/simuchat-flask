@@ -62,6 +62,15 @@ function updateEmptyState(container, itemSelector, stateClass, text, onAction) {
 
 document.getElementById("add-column").onclick = () => addColumn();
 
+const toggleHeadersButton = document.getElementById("toggle-headers");
+toggleHeadersButton.onclick = () => {
+    const headersHidden = document.body.classList.toggle("panel-headers-hidden");
+    toggleHeadersButton.textContent = headersHidden
+        ? "Zobrazit hlavičky"
+        : "Skrýt hlavičky";
+    toggleHeadersButton.setAttribute("aria-pressed", String(headersHidden));
+};
+
 function addColumn(selectedModule = null) {
     const column = document.createElement("div");
     column.className = "column";
