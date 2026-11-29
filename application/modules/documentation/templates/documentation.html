@@ -3,15 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{{ url_for('dashboard.static', filename='module.css') }}">
     <title>Dokumentace</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            margin: 5px;
-            line-height: 1.6;
-            color: #ccc
-        }
-    </style>
 </head>
 <body>
     {{ documentation_html|safe }}
