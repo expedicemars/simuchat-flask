@@ -3,14 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <script src="{{url_for('dashboard.static', filename='split.min.js')}}"></script>
+    <link rel="stylesheet" href="{{url_for('dashboard.static', filename='module.css')}}">
     <link rel="stylesheet" href="{{url_for('dashboard.static', filename='index.css')}}">
-    <title>EMMC Dashboard</title>
+    <title>ISSEM</title>
 </head>
 <body>
 
 <header class="header">
-    <div>
-        EMMC Dashboard
+    <div class="dashboard-title">
+        Informační systém simulace Expedice Mars
+        <span class="simulation-clock">Simulační čas: <span id="dashboard-simulation-time">-- : -- : --</span></span>
     </div>
     <div class="header-actions">
         <button id="toggle-headers" class="dashboard-button" type="button" aria-pressed="false">Skrýt hlavičky</button>

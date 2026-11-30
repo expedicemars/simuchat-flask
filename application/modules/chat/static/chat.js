@@ -223,5 +223,4 @@ setInterval(() => {
     let minutes = Math.floor((elapsed_sec % 3600) / 60)
     let seconds = elapsed_sec % 60
     let time_string = sign + String(hours).padStart(2, '0') + " : " + String(minutes).padStart(2, '0') + " : " + String(seconds).padStart(2, '0')
-    time_span.innerText = time_string
 }, 1000)

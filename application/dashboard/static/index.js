@@ -1,6 +1,7 @@
 let modules = await fetch("/modules").then((response) => response.json());
 
 const dashboard = document.getElementById("dashboard");
+const simulationTime = document.getElementById("dashboard-simulation-time");
 const emptyDashboardMessage =
     "Není tu žádný sloupec. Přidej ho tlačítkem v hlavičce. Do sloupců můžeš přidávat jednotlivé moduly.";
 const chatModule = modules.find((module) => module.name === "Chat");
@@ -8,6 +9,31 @@ const chatModule = modules.find((module) => module.name === "Chat");
 if (!chatModule) {
     throw new Error("Chat module is missing from the /modules response.");
 }
+
+const chatDataResponse = await fetch("/chat/load");
+if (!chatDataResponse.ok) {
+    throw new Error(`Unable to load simulation time: ${chatDataResponse.status}`);
+}
+const chatData = await chatDataResponse.json();
+const simulationStartTime = new Date(chatData.start_time);
+const elapsedAtLoad = new Date(chatData.server_time) - simulationStartTime;
+const clockStartedAt = performance.now();
+
+function updateSimulationTime() {
+    let elapsedSeconds = Math.floor((elapsedAtLoad + performance.now() - clockStartedAt) / 1000);
+    const sign = elapsedSeconds < 0 ? "- " : "";
+    elapsedSeconds = Math.abs(elapsedSeconds);
+    const hours = Math.floor(elapsedSeconds / 3600);
+    const minutes = Math.floor((elapsedSeconds % 3600) / 60);
+    const seconds = elapsedSeconds % 60;
+    simulationTime.textContent = sign
+        + String(hours).padStart(2, "0") + " : "
+        + String(minutes).padStart(2, "0") + " : "
+        + String(seconds).padStart(2, "0");
+}
+
+updateSimulationTime();
+setInterval(updateSimulationTime, 1000);
 
 let horizontalSplit;
 

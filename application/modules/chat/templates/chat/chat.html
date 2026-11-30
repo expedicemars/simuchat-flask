@@ -3,26 +3,23 @@
 {% block content %}
 
 <input hidden type="text" id="is_admin" value="{{is_admin}}">
-<section class="border rounded-3 border-dark border-2 main p-3 text-center">
+<section class="main p-1">
 
-    <h1>Komunikujete jako {{name}}</h1>
-    <div>
-        <small>
-            Starší zprávy jsou uloženy na Zemi. Simulační čas: <span id="time"></span>
-        </small>
-    </div>
-    <div class="chat-tools">
-        <button id="older_messages_button" class="btn custom-button" type="button">
-            Načíst starší zprávy
-        </button>
-        <div class="author-filter">
-            <button id="author_filter_button" class="btn custom-button" type="button" aria-expanded="false">
-                Filtrovat autory
+    <div class="chat-top-row">
+        <h1 class="chat-identity">Komunikujete jako {{name}}</h1>
+        <div class="chat-tools">
+            <button id="older_messages_button" class="dashboard-button" type="button">
+                Načíst starší zprávy
             </button>
-            <div id="author_filter_panel" class="author-filter-panel" hidden></div>
+            <div class="author-filter">
+                <button id="author_filter_button" class="dashboard-button" type="button" aria-expanded="false">
+                    Filtrovat autory
+                </button>
+                <div id="author_filter_panel" class="author-filter-panel" hidden></div>
+            </div>
         </div>
     </div>
-    <div id="messages_div" class="messages rounded-3 my-3">
+    <div id="messages_div" class="messages rounded-3">
     </div>
     <div class="chat-composer">
         <div class="chat-action">

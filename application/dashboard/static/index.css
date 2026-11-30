@@ -4,21 +4,38 @@ body {
     display: flex;
     flex-direction: column;
     font-family: Arial, sans-serif;
-    background-color: black;
-    color: #cccccc
+    background-color: var(--background-color);
+    color: var(--text-color);
+    padding: 0;
 }
 
 .header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 5px;
-    border-bottom: 5px solid #ccc;
+    gap: 8px;
+    padding: 4px 5px;
+    border-bottom: 2px solid var(--text-color);
+}
+
+.dashboard-title {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.simulation-clock {
+    color: var(--text-color);
+    font-size: .9rem;
+    white-space: nowrap;
 }
 
 .header-actions {
     display: flex;
-    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 4px;
 }
 
 .panel-headers-hidden .column-header,
@@ -30,16 +47,16 @@ body {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 5px;
-    border-bottom: 1px solid #ccc;
+    padding: 3px;
+    border-bottom: 1px solid var(--text-color);
 }
 
 .module-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 5px;
-    border-bottom: 1px solid #ccc;
+    padding: 3px;
+    border-bottom: 1px solid var(--text-color);
 }
 
 .module-select {
@@ -70,14 +87,6 @@ body {
 .module-select option {
     color: #eee;
     background-color: #202020;
-}
-
-.dashboard-button {
-    background-color: #007816;
-    color: #fff;
-    border: none;
-    padding: 5px 10px;
-    cursor: pointer;
 }
 
 .dashboard-button-remove {
@@ -143,7 +152,7 @@ iframe {
 }
 
 .gutter {
-    background: #ccc;
+    background: var(--text-color);
     flex-shrink: 0;
 }
 
