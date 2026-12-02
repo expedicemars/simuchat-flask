@@ -1,4 +1,14 @@
-<h1>Tato stránka neexistuje</h1>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{{ url_for('dashboard.static', filename='module.css') }}">
+    <title>EMMC page not found</title>
+</head>
+<body>
+    <h1>Tato stránka neexistuje</h1>
 
-<a href="{{url_for('dashboard.index')}}">
-    <button class="btn custom-button" type="button">Zpět na dashboard</button>
+    <a href="{{url_for('dashboard.index')}}" class="dashboard-button">Zpět na dashboard</a>
+</body>
+</html>

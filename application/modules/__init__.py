@@ -6,16 +6,25 @@ MODULES = [
     {
         "name": "Chat",
         "blueprint": chat_bp,
-        "endpoint": "chat.index"
+        "url": "http://localhost:8000/chat"
     },
     {
         "name": "Dokumentace",
         "blueprint": documentation_bp,
-        "endpoint": "documentation.index"
+        "url": "http://localhost:8000/documentation"
+    },
+    {
+        "name": "Telemetrie",
+        "url": "http://localhost:8888/asteroids"
+    },
+    {
+        "name": "piipovostranky",
+        "url": "https://www.piipovostranky.cz/"
     }
 ]
 
 
 def register_modules(app):
     for module in MODULES:
-        app.register_blueprint(module["blueprint"])
+        if "blueprint" in module: # když to vede na externí odkaz
+            app.register_blueprint(module["blueprint"])

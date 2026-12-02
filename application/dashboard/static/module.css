@@ -18,4 +18,5 @@ body{
     padding: 4px 8px;
     font: 400 .833rem Arial, sans-serif;
     cursor: pointer;
+    text-decoration: none;
 }

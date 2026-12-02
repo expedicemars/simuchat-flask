@@ -14,7 +14,7 @@ def get_modules():
     modules = [
         {
             "name": module["name"],
-            "url": url_for(module["endpoint"])
+            "url": module["url"]
         }
         for module in MODULES
     ]

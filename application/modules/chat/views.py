@@ -4,7 +4,7 @@ from ...settings_handling import get_jmena_posadky_for_user, get_prodleva
 from .models import Message
 
 
-@chat_bp.route("/", methods=["GET", "POST"])
+@chat_bp.route("/join", methods=["GET", "POST"])
 def index():
     session.clear()
     if request.method == "GET":
@@ -15,7 +15,7 @@ def index():
             return redirect(url_for("chat.chat"))
 
 
-@chat_bp.route("/chat")
+@chat_bp.route("/")
 def chat():
     if not session.get("name"):
         return redirect(url_for("chat.index"))
