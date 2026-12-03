@@ -1,5 +1,9 @@
 from .definitions import PARAMETERS
 from .models import EclssEvent
+import random
+
+FLUCTUATION_INTERVAL = 5
+SEED = "ECLSS původně vytvořila a před AI v Javě napsala Brch"
 
 
 def get_be_state(t: int):
@@ -17,6 +21,11 @@ def get_be_state(t: int):
 
     for event in events:
         state.update(event.change)
+
+    for key, definition in PARAMETERS.items():
+        amplitude = definition.get("fluctuation", 0)
+        if amplitude > 0:
+            state[key] += get_fluctuation(t, key, amplitude)
 
     return state
 
@@ -49,3 +58,11 @@ def get_fe_state(t):
         })
 
     return parameters
+
+
+def get_fluctuation(t, parameter_id, amplitude):
+    tick = int(t // FLUCTUATION_INTERVAL)
+
+    rng = random.Random(f"{SEED}:{parameter_id}:{tick}")
+
+    return rng.uniform(-amplitude, amplitude)
