@@ -4,6 +4,19 @@ const status = document.getElementById("system-status");
 const terminal = document.getElementById("terminal-form");
 const output = document.getElementById("terminal-output");
 const commandInput = document.getElementById("command");
+const refreshProgress = document.getElementById("refresh-progress-bar");
+const refreshIntervalMs = 5000;
+
+function startRefreshProgress() {
+    refreshProgress.style.transition = "none";
+    refreshProgress.style.transform = "scaleX(0)";
+
+    requestAnimationFrame(() => {
+        refreshProgress.style.transition =
+            `transform ${refreshIntervalMs}ms linear`;
+        refreshProgress.style.transform = "scaleX(1)";
+    });
+}
 
 function renderTelemetry(parameters) {
     const elements = parameters.map(parameter => {
@@ -63,7 +76,8 @@ async function refreshState() {
         status.classList.add("malfunction");
 
     } finally {
-        setTimeout(refreshState, 5000);
+        startRefreshProgress();
+        setTimeout(refreshState, refreshIntervalMs);
     }
 }
 
