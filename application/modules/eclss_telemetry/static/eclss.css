@@ -102,6 +102,11 @@ body {
     color: #b65b5b;
 }
 
+.malfunction .parameter-value,
+#terminal-output.malfunction {
+    color: var(--red);
+}
+
 /* Terminal */
 
 .terminal {
@@ -115,6 +120,7 @@ body {
     padding: 6px 0;
     font-size: 12px;
     overflow-wrap: anywhere;
+    color: var(--green);
 }
 
 #terminal-form {
