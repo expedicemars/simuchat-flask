@@ -1,0 +1,161 @@
+
+:root {
+    --green: #00ff00;
+    --green-dim: #508860;
+    --red: #ff4545;
+    --border: #23442d;
+    --panel: #060d08;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    overflow: hidden;
+    background: #000;
+    color: var(--text-color);
+    font-family: monospace;
+    font-size: 13px;
+}
+
+/* Header */
+
+.eclss-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 5px;
+    letter-spacing: 1px;
+}
+
+/* Telemetry */
+
+#telemetry {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    display: grid;
+    grid-template-columns:
+        repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+    align-content: start;
+    gap: 5px;
+}
+
+.parameter {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 8px;
+    min-width: 0;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-left: 2px solid var(--green);
+}
+
+.parameter-label {
+    color: var(--green-dim);
+    font-size: 11px;
+    text-transform: uppercase;
+}
+
+.parameter-reading {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 5px;
+}
+
+.parameter-value {
+    font-size: 21px;
+    font-weight: bold;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+    color: var(--green);
+}
+
+.parameter-unit,
+.parameter-range {
+    color: var(--green-dim);
+    font-size: 11px;
+}
+
+/* Malfunction */
+
+.malfunction {
+    color: var(--red);
+}
+
+.parameter.malfunction {
+    background: #160505;
+    border-color: #632020;
+    border-left-color: var(--red);
+}
+
+.malfunction .parameter-label,
+.malfunction .parameter-unit,
+.malfunction .parameter-range {
+    color: #b65b5b;
+}
+
+/* Terminal */
+
+.terminal {
+    flex-shrink: 0;
+    border: 1px solid var(--border);
+    background: var(--panel);
+    padding: 6px;
+}
+
+#terminal-output {
+    padding: 6px 0;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+#terminal-form {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding-top: 6px;
+}
+
+#command {
+    flex: 1;
+    min-width: 0;
+    background: #000;
+    border: 1px solid var(--border);
+    color: var(--green);
+    padding: 6px;
+    font: inherit;
+    outline: none;
+}
+
+#command:focus {
+    border-color: var(--green);
+}
+
+#command::placeholder {
+    color: var(--green-dim);
+}
+
+.terminal button {
+    background: #102b19;
+    border: 1px solid var(--border);
+    color: var(--green);
+    padding: 6px 10px;
+    font: inherit;
+    cursor: pointer;
+}
+
+.terminal button:hover {
+    border-color: var(--green);
+}
+
+.terminal button:disabled {
+    opacity: 0.5;
+}

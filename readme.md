@@ -39,7 +39,7 @@ Nemám windows, prosím odzkoušet a doplnit sem / říct Pípovi
     - cd path/to/cloned/folder
     - `docker compose up -d --build`
 
-Databáze zpráv je uložená v `instance/message_database.db` a složka `instance` je připojená z hostitele do kontejneru. Proto ji `git pull` ani nové sestavení kontejneru tímto příkazem nesmaže. Složka `instance` není součástí Gitu; zálohuj ji samostatně.
+Databáze zpráv je uložená v `instance/database.db` a složka `instance` je připojená z hostitele do kontejneru. Proto ji `git pull` ani nové sestavení kontejneru tímto příkazem nesmaže. Složka `instance` není součástí Gitu; zálohuj ji samostatně.
 
 Aplikace používá místní čas serveru. Docker image je nastavený na `Europe/Prague`; při spuštění mimo Docker musí být místní časové pásmo nastavené na hostitelském systému.
 

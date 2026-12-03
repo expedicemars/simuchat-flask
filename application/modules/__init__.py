@@ -1,25 +1,27 @@
 from .chat import chat_bp
 from .documentation import documentation_bp
+from .eclss_telemetry import eclss_bp
 
 
 MODULES = [
     {
-        "name": "Chat",
-        "blueprint": chat_bp,
-        "url": "http://localhost:8000/chat"
-    },
-    {
-        "name": "Dokumentace",
+        "name": "M1 Dokumentace",
         "blueprint": documentation_bp,
         "url": "http://localhost:8000/documentation"
     },
     {
-        "name": "Telemetrie",
+        "name": "M2 Chat",
+        "blueprint": chat_bp,
+        "url": "http://localhost:8000/chat"
+    },
+    {
+        "name": "M3 Telemetrie",
         "url": "http://localhost:8888/asteroids"
     },
     {
-        "name": "piipovostranky",
-        "url": "https://www.piipovostranky.cz/"
+        "name": "M4 ECLSS",
+        "blueprint": eclss_bp,
+        "url": "http://localhost:8000/eclss"
     }
 ]
 

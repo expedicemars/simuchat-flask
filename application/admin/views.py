@@ -1,7 +1,6 @@
 from . import admin_bp
 from flask import render_template, request, redirect, url_for, session, send_file
 from ..settings_handling import (
-    get_jmena_posadky_for_user,
     get_jmena_posadky_for_admin,
     set_jmena_posadky_from_admin,
     get_datetime_zacatku,
@@ -21,6 +20,7 @@ from ..modules.chat.models import Message
 from datetime import datetime
 import getmac
 from ..modules.chat.helpers import get_ip
+from ..modules.eclss_telemetry.models import EclssEvent
 
 
 @admin_bp.route("/login", methods=["GET", "POST"])
@@ -54,7 +54,8 @@ def admin():
                 port = get_port(), 
                 prodleva = get_prodleva(),
                 last_n = get_last_n(),
-                documentation_html = get_documentation_html()
+                documentation_html = get_documentation_html(),
+                event_count = EclssEvent.query.count()
             )
     else:
         if request.form.get("save_names"):

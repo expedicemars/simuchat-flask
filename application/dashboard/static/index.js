@@ -4,7 +4,7 @@ const dashboard = document.getElementById("dashboard");
 const simulationTime = document.getElementById("dashboard-simulation-time");
 const emptyDashboardMessage =
     "Není tu žádný sloupec. Přidej ho tlačítkem v hlavičce. Do sloupců můžeš přidávat jednotlivé moduly.";
-const chatModule = modules.find((module) => module.name === "Chat");
+const chatModule = modules.find((module) => module.name === "M2 Chat");
 
 if (!chatModule) {
     throw new Error("Chat module is missing from the /modules response.");
