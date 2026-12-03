@@ -1,8 +1,7 @@
-from .helpers import pretty_cas_zpravy
+from .helpers import czech_now, pretty_cas_zpravy
 from ...extensions import db
 from io import BytesIO
 from openpyxl import Workbook
-from datetime import datetime
 from ...extensions import socketio
 from ...settings_handling import get_last_n
 
@@ -11,7 +10,7 @@ class Message(db.Model):
     __tablename__ = "messages"
     id = db.Column(db.Integer, primary_key=True)
     content = db.Column(db.String(2000))
-    datetime = db.Column(db.DateTime, default=datetime.now)
+    datetime = db.Column(db.DateTime, default=czech_now)
     author = db.Column(db.String(100))
     category = db.Column(db.String(50)) # posadka, org, connection
     status = db.Column(db.String(20), nullable=False, default="none")

@@ -1,6 +1,9 @@
 import socket
 from datetime import datetime
-from ...settings_handling import get_datetime_zacatku
+from zoneinfo import ZoneInfo
+
+
+CZECH_TIMEZONE = ZoneInfo("Europe/Prague")
 
 
 def get_ip():
@@ -16,18 +19,14 @@ def get_ip():
         return "127.0.0.1"  # Default to localhost if there's an error
     
     
-def pretty_cas_zpravy(time: datetime = None) -> str:
-    datetime_zacatku = get_datetime_zacatku()
-    datetime_zpravy = time if time else datetime.now()
-    dt = datetime_zpravy - datetime_zacatku
-    diff = dt.total_seconds()
-    sign = ""
-    if diff < 0:
-        sign = "- "
-    diff = abs(diff)
-    hours = int(diff / 3600)
-    leftover = diff - hours*3600
-    minutes = int(leftover/60)
-    leftover = leftover - minutes*60
-    sec = int(leftover)
-    return f"{sign}{str(hours).rjust(2, '0')} : {str(minutes).rjust(2, '0')} : {str(sec).rjust(2, '0')}"
+def czech_now() -> datetime:
+    return datetime.now(CZECH_TIMEZONE).replace(tzinfo=None)
+
+
+def pretty_cas_zpravy(time: datetime | None = None) -> str:
+    datetime_zpravy = time or datetime.now(CZECH_TIMEZONE)
+    if datetime_zpravy.tzinfo is None:
+        datetime_zpravy = datetime_zpravy.replace(tzinfo=CZECH_TIMEZONE)
+    else:
+        datetime_zpravy = datetime_zpravy.astimezone(CZECH_TIMEZONE)
+    return datetime_zpravy.strftime("%H:%M:%S")
