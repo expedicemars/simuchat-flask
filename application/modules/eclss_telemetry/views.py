@@ -8,7 +8,7 @@ from .simulation import get_fe_state
 
 @eclss_bp.route("/")
 def index():
-    return render_template("index.html")
+    return render_template("eclss/index.html")
 
 
 @eclss_bp.route("/state")
