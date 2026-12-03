@@ -10,13 +10,13 @@ if (!chatModule) {
     throw new Error("Chat module is missing from the /modules response.");
 }
 
-const chatDataResponse = await fetch("/chat/load");
-if (!chatDataResponse.ok) {
-    throw new Error(`Unable to load simulation time: ${chatDataResponse.status}`);
+const simulationTimeResponse = await fetch("/dashboard/simulation-time");
+if (!simulationTimeResponse.ok) {
+    throw new Error(`Unable to load simulation time: ${simulationTimeResponse.status}`);
 }
-const chatData = await chatDataResponse.json();
-const simulationStartTime = new Date(chatData.start_time);
-const elapsedAtLoad = new Date(chatData.server_time) - simulationStartTime;
+const simulationTimeData = await simulationTimeResponse.json();
+const simulationStartTime = new Date(simulationTimeData.start_time);
+const elapsedAtLoad = new Date(simulationTimeData.server_time) - simulationStartTime;
 const clockStartedAt = performance.now();
 
 function updateSimulationTime() {

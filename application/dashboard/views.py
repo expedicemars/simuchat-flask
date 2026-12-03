@@ -1,4 +1,6 @@
-from flask import render_template, url_for
+from datetime import datetime
+from flask import render_template
+from ..simulation_time import get_simulation_start_time
 
 from . import dashboard_bp
 from ..modules import MODULES
@@ -19,3 +21,11 @@ def get_modules():
         for module in MODULES
     ]
     return modules
+
+
+@dashboard_bp.route("/dashboard/simulation-time")
+def get_simulation_time():
+    return {
+        "start_time": get_simulation_start_time(),
+        "server_time": datetime.now().isoformat()
+    }

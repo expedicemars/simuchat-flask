@@ -4,6 +4,7 @@ from .definitions import COMMANDS
 from .models import EclssEvent
 from ...extensions import db
 from .simulation import get_fe_state
+from ...simulation_time import get_simulation_time_seconds
 
 
 @eclss_bp.route("/")
@@ -13,7 +14,7 @@ def index():
 
 @eclss_bp.route("/state")
 def state():
-    t = 0  # TODO: actual simulation time in seconds
+    t = get_simulation_time_seconds()
 
     return {
         "parameters": get_fe_state(t)
@@ -30,7 +31,7 @@ def command():
             "message": f"NEZNÁMÝ PŘÍKAZ: {command}"
         }, 400
 
-    t = 0  # TODO: actual simulation time in seconds
+    t = get_simulation_time_seconds()
 
     event = EclssEvent(
         time=t,

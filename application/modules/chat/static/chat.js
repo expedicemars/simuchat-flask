@@ -1,10 +1,11 @@
 let socketio = io()
 
 let chat_data = await fetch("/chat/load").then(response => response.json())
+let simulation_time = await fetch("/dashboard/simulation-time").then(response => response.json())
 let old_messages = chat_data.last_messages
 let prodleva = chat_data.prodleva 
-let simulation_start_time = chat_data.start_time
-let simulation_server_time = chat_data.server_time
+let simulation_start_time = simulation_time.start_time
+let simulation_server_time = simulation_time.server_time
 let has_older_messages = chat_data.has_older_messages
 let oldest_message_id = old_messages.length > 0 ? old_messages[0].id : null
 

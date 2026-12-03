@@ -2,8 +2,6 @@ from . import chat_bp
 from .models import Message
 from flask import render_template, request, redirect, url_for, session
 from ...settings_handling import get_prodleva, get_last_n
-from .helpers import get_simulation_start_time
-from datetime import datetime
 import json
 
 @chat_bp.route("/load")
@@ -12,9 +10,7 @@ def get_last_messages():
     result = {
         "prodleva": get_prodleva(),
         "last_messages": messages,
-        "has_older_messages": bool(messages) and Message.has_before(messages[0]["id"]),
-        "start_time": get_simulation_start_time(),
-        "server_time": datetime.now().isoformat()
+        "has_older_messages": bool(messages) and Message.has_before(messages[0]["id"])
     }
     return json.dumps(result)
 
