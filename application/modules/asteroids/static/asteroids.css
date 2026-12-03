@@ -1,0 +1,97 @@
+:root {
+    --green: #39ff75;
+    --green-dim: #508860;
+    --border: #23442d;
+    --panel: #060d08;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    background: #000;
+    color: var(--green);
+    font-family: monospace;
+    font-size: 13px;
+    overflow: hidden;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 5px;
+    border-bottom: 1px solid var(--border);
+    letter-spacing: 1px;
+}
+
+#status {
+    font-size: 11px;
+}
+
+#asteroids {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    display: grid;
+    grid-template-columns:
+        repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+    align-content: start;
+    gap: 5px;
+}
+
+.asteroid {
+    padding: 8px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-left: 2px solid var(--green);
+}
+
+.asteroid-header,
+.asteroid-data {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 6px;
+}
+
+.asteroid-header {
+    color: var(--green-dim);
+    font-size: 10px;
+    margin-bottom: 5px;
+}
+
+.distance {
+    font-size: 21px;
+    font-weight: bold;
+    font-variant-numeric: tabular-nums;
+}
+
+.energy {
+    font-size: 12px;
+}
+
+.proximity {
+    height: 3px;
+    background: var(--border);
+    margin-top: 6px;
+}
+
+.proximity-fill {
+    height: 100%;
+    background: var(--green);
+}
+
+footer {
+    color: var(--green-dim);
+    border-top: 1px solid var(--border);
+    padding: 5px;
+    font-size: 10px;
+}

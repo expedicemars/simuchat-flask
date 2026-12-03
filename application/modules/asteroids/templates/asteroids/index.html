@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="stylesheet" href="{{ url_for('dashboard.static', filename='module.css') }}">
+    <link rel="stylesheet" href="{{ url_for('asteroids.static', filename='asteroids.css') }}">
+
+    <title>Asteroid telemetry</title>
+    <script type="module" src="{{ url_for('asteroids.static', filename='index.js') }}"></script>
+</head>
+<body>
+    <header>
+        <strong>PROXIMITY TELEMETRY</strong>
+        <span id="status">CONNECTING</span>
+    </header>
+
+    <main id="asteroids"></main>
+
+    <footer>
+        DETECTION RANGE: 1000 m
+    </footer>
+</body>
+</html>

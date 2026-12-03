@@ -1,6 +1,7 @@
 from .chat import chat_bp
 from .documentation import documentation_bp
 from .eclss_telemetry import eclss_bp
+from .asteroids import asteroids_bp
 
 
 MODULES = [
@@ -15,8 +16,9 @@ MODULES = [
         "url": "http://localhost:8000/chat"
     },
     {
-        "name": "M3 Telemetrie",
-        "url": "http://localhost:8888/asteroids"
+        "name": "M3 Nearby asteroids",
+        "blueprint": asteroids_bp,
+        "url": "http://localhost:8000/asteroids"
     },
     {
         "name": "M4 ECLSS",
