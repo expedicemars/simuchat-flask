@@ -1,5 +1,14 @@
 from . import admin_bp
-from flask import render_template, request, redirect, url_for, session, send_file
+from flask import (
+    flash,
+    get_flashed_messages,
+    redirect,
+    render_template,
+    request,
+    send_file,
+    session,
+    url_for,
+)
 from ..settings_handling import (
     get_jmena_posadky_for_admin,
     set_jmena_posadky_from_admin,
@@ -41,6 +50,7 @@ def admin():
         if not session.get("admin"):
             return redirect(url_for("admin.login"))
         else:
+            flash_messages = get_flashed_messages(with_categories=True)
             session.clear()
             session["admin"] = True
             return render_template(
@@ -55,15 +65,18 @@ def admin():
                 prodleva = get_prodleva(),
                 last_n = get_last_n(),
                 documentation_html = get_documentation_html(),
-                event_count = EclssEvent.query.count()
+                event_count = EclssEvent.query.count(),
+                flash_messages = flash_messages
             )
     else:
         if request.form.get("save_names"):
             set_jmena_posadky_from_admin(request.form.get("jmena_posadky"))
+            flash("Členové posádky byli uloženi.", "success")
             return redirect(url_for("admin.admin"))
 
         elif request.form.get("save_documentation"):
             set_documentation_html(request.form.get("documentation_html", ""))
+            flash("Dokumentace byla uložena.", "success")
             return redirect(url_for("admin.admin"))
 
         elif mode := request.form.get("connect_admin"):
@@ -79,22 +92,27 @@ def admin():
         
         elif request.form.get("datum_btn"):
             set_datetime_zacatku(request_form=request.form.to_dict())
+            flash("Čas začátku simulace byl uložen.", "success")
             return redirect(url_for("admin.admin"))
         
         elif request.form.get("admin_connect_visible"):
             toggle_pripojovani()
+            flash("Nastavení oznamování připojení bylo uloženo.", "success")
             return redirect(url_for("admin.admin"))
         
         elif request.form.get("port_btn"):
             set_port(int(request.form.get("port")))
+            flash("Port serveru byl uložen.", "success")
             return redirect(url_for("admin.admin"))
         
         elif request.form.get("prodleva_btn"):
             set_prodleva(int(request.form.get("prodleva")))
+            flash("Prodleva upozornění byla uložena.", "success")
             return redirect(url_for("admin.admin"))
         
         elif request.form.get("last_n_btn"):
             set_last_n(int(request.form.get("last_n")))
+            flash("Počet načítaných zpráv byl uložen.", "success")
             return redirect(url_for("admin.admin"))
         
         elif request.form.get("export"):
@@ -104,4 +122,5 @@ def admin():
 
         elif request.form.get("delete_all"):
             Message.delete_all()
+            flash("Všechny zprávy byly smazány.", "success")
             return redirect(url_for("admin.admin"))

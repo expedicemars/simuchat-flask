@@ -1,91 +1,122 @@
-{% extends "chat/index.html" %}
+{% extends "admin/base.html" %}
 {% block content %}
 
-<section class="border rounded-3 border-dark border-2 main-admin p-3 text-center">
-    <a class="documentation-link align-self-center mb-3" href="{{url_for('dashboard.index')}}">
-        Zpět do uživatelské sekce
-    </a>
+<header class="admin-header">
     <h1>Admin sekce EMMC</h1>
+    <a class="dashboard-button" href="{{ url_for('dashboard.index') }}">Zpět do uživatelské sekce</a>
+</header>
 
-    <form method="post" class="form" id="form">
-        <label for="admin_name" class="custom-label">Jméno komunikujícího admina</label>
-        <input id="admin_name" type="text" name="admin_name" class="form-control admin-input my-2">
-        <button type="submit" value="whatever" class="btn custom-button mb-2" name="connect_admin">Připojit se</button>
-        <button type="submit" value="silent" class="btn custom-button mb-5" name="connect_admin">Připojit se potichu</button>
+{% for category, message in flash_messages %}
+    <div class="admin-flash admin-flash-{{ category }}" role="status">{{ message }}</div>
+{% endfor %}
 
+<section class="admin-card admin-chat-access">
+    <h2>Vstup do chatu</h2>
+    <form method="post" class="admin-form">
+        <label for="admin_name">Jméno komunikujícího admina</label>
+        <input id="admin_name" type="text" name="admin_name" class="admin-input">
+        <div class="admin-actions">
+            <button type="submit" class="dashboard-button" name="connect_admin" value="whatever">Připojit se</button>
+            <button type="submit" class="dashboard-button" name="connect_admin" value="silent">Připojit se potichu</button>
+        </div>
     </form>
 </section>
 
-<section class="border rounded-3 border-dark border-2 main-admin p-3 text-center my-4">
-    <h1>Simulace</h1>
-    <form method="post" class="form">
-        <label class="custom-label">Upravit členy posádky</label>
-        <textarea name="jmena_posadky", rows="5" class="textarea rounded-3 mb-2">{{jmena_posadky}}</textarea>
-        <button type="submit" name="save_names" value="whatever" class="btn custom-button mb-5">Uložit</button>
+<nav class="admin-navigation" aria-label="Admin sekce">
+    <button type="button" class="dashboard-button" data-admin-panel-button="simulation" aria-controls="panel-simulation" aria-pressed="true">Simulace</button>
+    <button type="button" class="dashboard-button" data-admin-panel-button="documentation" aria-controls="panel-documentation" aria-pressed="false">Dokumentace</button>
+    <button type="button" class="dashboard-button" data-admin-panel-button="messages" aria-controls="panel-messages" aria-pressed="false">Zprávy</button>
+    <button type="button" class="dashboard-button" data-admin-panel-button="connections" aria-controls="panel-connections" aria-pressed="false">Připojení</button>
+    <button type="button" class="dashboard-button" data-admin-panel-button="eclss" aria-controls="panel-eclss" aria-pressed="false">ECLSS</button>
+</nav>
 
-        <label class="custom-label">Dokumentace pro posádku (HTML)</label>
-        <textarea name="documentation_html" rows="16" class="textarea documentation-input rounded-3 mb-2">{{documentation_html}}</textarea>
-        <button type="submit" name="save_documentation" value="whatever" class="btn custom-button mb-5">Uložit dokumentaci</button>
+<main>
+    <section class="admin-card admin-panel" id="panel-simulation" data-admin-panel="simulation">
+        <h2>Simulace</h2>
+        <form method="post" class="admin-form">
+            <label for="crew-names">Členové posádky</label>
+            <textarea id="crew-names" name="jmena_posadky" rows="5" class="admin-textarea">{{ jmena_posadky }}</textarea>
+            <button type="submit" name="save_names" value="whatever" class="dashboard-button">Uložit členy posádky</button>
+        </form>
 
-        <label class="custom-label">Nastavit datum a čas začátku simulace</label>
-        <small>Zprávy zobrazují čas odeslání relativně k tomuto času</small>
-        <input type="number" name="rok" placeholder="rok" value="{{datetime_zacatku.year}}" class="form-control admin-input my-2">
-        <input type="number" name="mesic" placeholder="měsíc" value="{{datetime_zacatku.month}}" class="form-control admin-input my-2">
-        <input type="number" name="den" placeholder="den" value="{{datetime_zacatku.day}}" class="form-control admin-input my-2">
-        <input type="number" name="hodina" placeholder="hodina" value="{{datetime_zacatku.hour}}" class="form-control admin-input my-2">
-        <input type="number" name="minuta" placeholder="minuta" value="{{datetime_zacatku.minute}}" class="form-control admin-input my-2">
-        <button type="submit" name="datum_btn" value="whatever" class="btn custom-button">Uložit</button>
-    </form>
-</section>
+        <form method="post" class="admin-form admin-subsection">
+            <fieldset>
+                <legend>Nastavit datum a čas začátku simulace</legend>
+                <p class="admin-help">Používá se jako začátek simulačního času.</p>
+                <div class="admin-fields">
+                    <label>Rok<input type="number" name="rok" value="{{ datetime_zacatku.year }}"></label>
+                    <label>Měsíc<input type="number" name="mesic" value="{{ datetime_zacatku.month }}"></label>
+                    <label>Den<input type="number" name="den" value="{{ datetime_zacatku.day }}"></label>
+                    <label>Hodina<input type="number" name="hodina" value="{{ datetime_zacatku.hour }}"></label>
+                    <label>Minuta<input type="number" name="minuta" value="{{ datetime_zacatku.minute }}"></label>
+                </div>
+            </fieldset>
+            <button type="submit" name="datum_btn" value="whatever" class="dashboard-button">Uložit čas simulace</button>
+        </form>
+    </section>
 
-<section class="border rounded-3 border-dark border-2 main-admin p-3 text-center my-4">
-    <h1>Zprávy</h1>
-    <form method="post" class="form">
-        <label class="custom-label">Informace o připojených a odpojených organizátorech</label>
-        <small>V tuto chvíli se {{pripojovani_sloveso}}, zda se organizátoři připojují a odpojují.</small>
-        <small>Jednorázově se dá připojit a odpojit potichu pomocí tlačítka nahoře.</small>
-        <button type="submit" name="admin_connect_visible" value="whatever" class="btn custom-button mb-5">{{pripojovani_button}}</button>
+    <section class="admin-card admin-panel" id="panel-documentation" data-admin-panel="documentation" hidden>
+        <h2>Dokumentace</h2>
+        <form method="post" class="admin-form">
+            <label for="documentation-html">Dokumentace pro posádku (HTML)</label>
+            <textarea id="documentation-html" name="documentation_html" rows="20" class="admin-textarea admin-documentation-input">{{ documentation_html }}</textarea>
+            <button type="submit" name="save_documentation" value="whatever" class="dashboard-button">Uložit dokumentaci</button>
+        </form>
+    </section>
 
-        <label class="custom-label">Upozornění na novou zprávu</label>
-        <small>Nová zpráva, která přišla {{prodleva}} sekund po předchozí a není o připojení, způsobí všem ostatním pop-up.</small>
-        <small>Tato změna bude platná po opětovném načtení aktivních chatů.</small>
-        <input type="number" name="prodleva" class="form-control admin-input my-2" value="{{prodleva}}">
-        <button type="submit" name="prodleva_btn" value="whatever" class="btn custom-button mb-5">Uložit</button>
+    <section class="admin-card admin-panel" id="panel-messages" data-admin-panel="messages" hidden>
+        <h2>Zprávy</h2>
+        <form method="post" class="admin-form">
+            <label for="prodleva">Upozornění na novou zprávu</label>
+            <p class="admin-help">Nová zpráva, která přišla {{ prodleva }} sekund po předchozí a není o připojení, zobrazí ostatním upozornění. Změna se projeví po opětovném načtení aktivních chatů.</p>
+            <input id="prodleva" type="number" name="prodleva" class="admin-input" value="{{ prodleva }}">
+            <button type="submit" name="prodleva_btn" value="whatever" class="dashboard-button">Uložit prodlevu</button>
+        </form>
 
-        <label class="custom-label">Načíst zprávy při připojení do chatu</label>
-        <small>Kolik posledních zpráv se má načíst?</small>
-        <input type="number" name="last_n" class="form-control admin-input my-2" value="{{last_n}}">
-        <button type="submit" name="last_n_btn" value="whatever" class="btn custom-button mb-5">Uložit</button>
+        <form method="post" class="admin-form admin-subsection">
+            <label for="last-n">Počet zpráv načtených při vstupu do chatu</label>
+            <input id="last-n" type="number" name="last_n" class="admin-input" value="{{ last_n }}">
+            <button type="submit" name="last_n_btn" value="whatever" class="dashboard-button">Uložit počet zpráv</button>
+        </form>
 
-        <label class="custom-label">Export všech zpráv</label>
-        <small>Vygeneruje .xlsx a stáhne jej.</small>
-        <button type="submit" name="export" value="whatever" class="btn custom-button mb-5">Exportovat</button>
+        <form method="post" class="admin-form admin-subsection">
+            <h3 class="admin-field-title">Export všech zpráv</h3>
+            <p class="admin-help">Vygeneruje a stáhne soubor .xlsx.</p>
+            <button type="submit" name="export" value="whatever" class="dashboard-button">Exportovat zprávy</button>
+        </form>
 
-        <label class="custom-label">Smazat všechny zprávy</label>
-        <small>Jednorázově smaže všechny zprávy, užitečné zejména před simulací pro vyčištění.</small>
-        <button type="submit" name="delete_all" value="whatever" class="btn custom-button mb-5" onclick="return confirm('Opravdu chcete smazat všechny zprávy?');">Smazat</button>
+        <form method="post" class="admin-form admin-subsection">
+            <h3 class="admin-field-title">Smazat všechny zprávy</h3>
+            <p class="admin-help">Smaže všechny zprávy, například před začátkem simulace.</p>
+            <button type="submit" name="delete_all" value="whatever" class="dashboard-button" onclick="return confirm('Opravdu chcete smazat všechny zprávy?');">Smazat zprávy</button>
+        </form>
+    </section>
 
-    </form>
-</section>
+    <section class="admin-card admin-panel" id="panel-connections" data-admin-panel="connections" hidden>
+        <h2>Připojení</h2>
+        <p>V místní síti je EMMC přístupné na <strong>{{ local_ip }}</strong>.</p>
+        <p>MAC adresa serveru: <strong>{{ mac_adress }}</strong>.</p>
 
-<section class="border rounded-3 border-dark border-2 main-admin p-3 text-center my-4">
-    <h1>Připojení</h1>
-    <label class="custom-label mb-3">V místní síti je EMMC přístupné na {{local_ip}}</label>
-    <label class="custom-label mb-3">Mac adresa serveru je {{mac_adress}}</label>
-    
-    <form method="post" class="form">
+        <form method="post" class="admin-form admin-subsection">
+            <h3 class="admin-field-title">Oznamování připojení organizátorů</h3>
+            <p class="admin-help">Aktuálně se {{ pripojovani_sloveso }}, zda se organizátoři připojují a odpojují.</p>
+            <p class="admin-help">Jednorázově se lze připojit nebo odpojit potichu přes tlačítka v horní části stránky.</p>
+            <button type="submit" name="admin_connect_visible" value="whatever" class="dashboard-button">{{ pripojovani_button }}</button>
+        </form>
 
-        <label class="custom-label">Port serveru</label>
-        <small>Pro účinek je třeba restart webové aplikace.</small>
-        <input type="number" name="port" class="form-control admin-input my-2" value="{{port}}">
-        <button type="submit" name="port_btn" value="whatever" class="btn custom-button mb-5">Uložit</button>
-        
-    </form>
-</section>
+        <form method="post" class="admin-form admin-subsection">
+            <label for="port">Port serveru</label>
+            <p class="admin-help">Změna se projeví po restartu webové aplikace.</p>
+            <input id="port" type="number" name="port" class="admin-input" value="{{ port }}">
+            <button type="submit" name="port_btn" value="whatever" class="dashboard-button">Uložit port</button>
+        </form>
+    </section>
 
-<section class="border rounded-3 border-dark border-2 main-admin p-3 text-center my-4">
-    <h1>ECLSS</h1>
-    <p>Aktuální počet eventů: {{event_count}}</p>
-</section>
+    <section class="admin-card admin-panel" id="panel-eclss" data-admin-panel="eclss" hidden>
+        <h2>ECLSS</h2>
+        <p>Aktuální počet eventů: <strong>{{ event_count }}</strong></p>
+    </section>
+</main>
 
+<script type="module" src="{{ url_for('admin.static', filename='admin.js') }}"></script>
 {% endblock %}

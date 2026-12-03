@@ -1,14 +1,17 @@
-{% extends "chat/index.html" %}
+{% extends "admin/base.html" %}
 {% block content %}
 
-<section class="border rounded-3 border-dark border-2 main p-3 text-center">
-
+<header class="admin-header">
     <h1>Login do admin sekce</h1>
-    <form method="post" class="form">
-        <input type="password" name="heslo" class="form-control admin-input my-2">
-        <button type="submit" class="btn custom-button">Vstoupit</button>
+    <a class="dashboard-button" href="{{ url_for('dashboard.index') }}">Zpět do uživatelské sekce</a>
+</header>
+
+<section class="admin-card">
+    <form method="post" class="admin-form">
+        <label for="admin-password">Heslo</label>
+        <input id="admin-password" type="password" name="heslo" class="admin-input">
+        <button type="submit" class="dashboard-button">Vstoupit</button>
     </form>
-    
 </section>
 
 {% endblock %}
