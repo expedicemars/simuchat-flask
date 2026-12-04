@@ -3,7 +3,7 @@
 {% block content %}
 
 <input hidden type="text" id="is_admin" value="{{is_admin}}">
-<section class="main p-1">
+<section class="main">
 
     <div class="chat-top-row">
         <h1 class="chat-identity">Komunikujete jako {{name}}</h1>
@@ -19,34 +19,34 @@
             </div>
         </div>
     </div>
-    <div id="messages_div" class="messages rounded-3">
+    <div id="messages_div" class="messages">
     </div>
     <div class="chat-composer">
         <div class="chat-action">
             {% if is_admin %}
                 <a href="/admin">
-                    <button class="btn custom-button" type="button">Zpět do admin sekce</button>
+                    <button class="custom-button" type="button">Zpět do admin sekce</button>
                 </a>
             {% else %}
-                <a href="/chat">
-                    <button class="btn custom-button" type="button">Vybrat člena</button>
+                <a href="/chat/join">
+                    <button class="custom-button" type="button">Vybrat člena</button>
                 </a>
             {% endif %}
         </div>
         <div class="chat-message-input">
             {% if is_admin %}
-                <textarea id="message" class="form-control chat-input chat-input-org" rows="3"></textarea>
+                <textarea id="message" class="chat-input chat-input-org" rows="3"></textarea>
             {% else %}
-                <textarea id="message" class="form-control chat-input chat-input-posadka" rows="3"></textarea>
+                <textarea id="message" class="chat-input chat-input-posadka" rows="3"></textarea>
             {% endif %}
         </div>
         <div class="chat-action">
-            <button id="odeslat_button" class="btn custom-button">Odeslat</button>
+            <button id="odeslat_button" class="custom-button">Odeslat</button>
         </div>
     </div>
 
     <div id="upozorneni_modal" class="upozorneni-modal">
-        <div class="modal-content" id="modal_content">
+        <div class="upozorneni-modal-content" id="modal_content">
             <p id="popup_message"></p>
             <p>Kliknutím kamkoli toto upozornění zavřete.</p>
         </div>

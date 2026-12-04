@@ -47,7 +47,7 @@ Aplikace používá místní čas serveru. Docker image je nastavený na `Europe
 
 - Flask
 - Flask-SocketIO
-- natvrdo stažený bootstrap a socketio.js proto, aby server fungoval zcela bez internetu.
+- lokální kopie Socket.IO klienta, aby chat fungoval zcela bez internetu.
 - gunicorn s workerem eventlet
 
 by Josef Lát
