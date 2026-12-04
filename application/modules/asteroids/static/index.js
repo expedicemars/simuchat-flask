@@ -83,8 +83,7 @@ function getState(t) {
                 energy: a.energy,
                 approaching: age < a.duration / 2
             };
-        })
-        .sort((a, b) => a.distance - b.distance);
+        });
 }
 
 
@@ -93,27 +92,102 @@ function getState(t) {
 function render(state) {
     status.textContent = `${state.length} OBJECTS`;
 
-    container.innerHTML = state.map(a => `
-        <div class="asteroid">
-            <div class="asteroid-header">
-                <span>OBJ-${String(a.id).padStart(5, "0")}</span>
-                <span>
-                    ${a.approaching ? "↓ APPROACHING" : "↑ RECEDING"}
-                </span>
-            </div>
+    const existing = new Map(
+        Array.from(container.children, element => [
+            element.dataset.asteroidId,
+            element
+        ])
+    );
+    const oldPositions = new Map(
+        Array.from(existing, ([id, element]) => [
+            id,
+            element.getBoundingClientRect().top
+        ])
+    );
+    const nextIds = new Set(state.map(a => String(a.id)));
 
-            <div class="asteroid-data">
-                <span class="distance">${a.distance} m</span>
-                <span class="energy">${a.energy.toFixed(2)} MJ</span>
-            </div>
+    for (const [id, element] of existing) {
+        if (!nextIds.has(id)) element.remove();
+    }
 
-            <div class="proximity">
-                <div class="proximity-fill"
-                     style="width: ${100 - a.distance / DETECTION_RANGE * 100}%">
-                </div>
-            </div>
+    for (const asteroid of state) {
+        const id = String(asteroid.id);
+        let element = existing.get(id);
+
+        if (!element) {
+            element = createAsteroidElement(asteroid);
+            container.append(element);
+            element.classList.add("is-entering");
+            element.addEventListener("animationend", () => {
+                element.classList.remove("is-entering");
+            }, { once: true });
+        }
+
+        updateAsteroidElement(element, asteroid);
+    }
+
+    const moving = [];
+    for (const [id, oldTop] of oldPositions) {
+        if (!nextIds.has(id)) continue;
+
+        const element = existing.get(id);
+        const offset = oldTop - element.getBoundingClientRect().top;
+        if (Math.abs(offset) < 1) continue;
+
+        element.classList.add("is-moving");
+        element.style.transform = `translateY(${offset}px)`;
+        moving.push(element);
+    }
+
+    if (moving.length) {
+        container.getBoundingClientRect();
+        requestAnimationFrame(() => {
+            for (const element of moving) {
+                element.style.transform = "translateY(0)";
+                window.setTimeout(() => {
+                    element.classList.remove("is-moving");
+                    element.style.transform = "";
+                }, 280);
+            }
+        });
+    }
+}
+
+function createAsteroidElement(asteroid) {
+    const element = document.createElement("article");
+    element.className = "asteroid";
+    element.dataset.asteroidId = String(asteroid.id);
+    element.innerHTML = `
+        <div class="asteroid-header">
+            <span class="object-id"></span>
+            <span class="direction"></span>
         </div>
-    `).join("");
+        <div class="asteroid-data">
+            <span class="distance"></span>
+            <span class="energy"></span>
+        </div>
+        <div class="proximity">
+            <div class="proximity-fill"></div>
+        </div>
+    `;
+    return element;
+}
+
+function updateAsteroidElement(element, asteroid) {
+    element.classList.toggle("asteroid--approaching", asteroid.approaching);
+    element.classList.toggle("asteroid--receding", !asteroid.approaching);
+    element.querySelector(".object-id").textContent =
+        `OBJ-${String(asteroid.id).padStart(5, "0")}`;
+    element.querySelector(".direction").textContent =
+        asteroid.approaching ? "↓ APPROACHING" : "↑ RECEDING";
+    element.querySelector(".distance").textContent = `${asteroid.distance} m`;
+    element.querySelector(".energy").textContent = `${asteroid.energy.toFixed(2)} MJ`;
+
+    const proximity = Math.max(
+        0,
+        Math.min(100, 100 - asteroid.distance / DETECTION_RANGE * 100)
+    );
+    element.querySelector(".proximity-fill").style.width = `${proximity}%`;
 }
 
 

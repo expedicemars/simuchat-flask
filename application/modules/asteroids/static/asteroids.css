@@ -1,8 +1,8 @@
 :root {
-    --green: #39ff75;
+    --green: #00ff00;
     --green-dim: #508860;
-    --border: #23442d;
-    --panel: #060d08;
+    --gray: #9f9f9f;
+    --border: #1b3322;
 }
 
 * {
@@ -32,6 +32,10 @@ header {
     letter-spacing: 1px;
 }
 
+header strong {
+    color: var(--gray);
+}
+
 #status {
     font-size: 11px;
 }
@@ -40,18 +44,24 @@ header {
     flex: 1;
     min-height: 0;
     overflow-y: auto;
-    display: grid;
-    grid-template-columns:
-        repeat(auto-fit, minmax(min(180px, 100%), 1fr));
-    align-content: start;
-    gap: 5px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
 }
 
 .asteroid {
-    padding: 8px;
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-left: 2px solid var(--green);
+    flex: 0 0 auto;
+    padding: 3px 0;
+    color: var(--asteroid-color);
+    contain: layout;
+}
+
+.asteroid--approaching {
+    --asteroid-color: #a52c2c;
+}
+
+.asteroid--receding {
+    --asteroid-color: #347447;
 }
 
 .asteroid-header,
@@ -59,17 +69,18 @@ header {
     display: flex;
     justify-content: space-between;
     align-items: baseline;
-    gap: 6px;
+    gap: 8px;
 }
 
 .asteroid-header {
-    color: var(--green-dim);
+    color: var(--asteroid-color);
     font-size: 10px;
-    margin-bottom: 5px;
+    margin-bottom: 4px;
+    letter-spacing: 0.5px;
 }
 
 .distance {
-    font-size: 21px;
+    font-size: 19px;
     font-weight: bold;
     font-variant-numeric: tabular-nums;
 }
@@ -79,14 +90,47 @@ header {
 }
 
 .proximity {
-    height: 3px;
-    background: var(--border);
-    margin-top: 6px;
+    height: 2px;
+    background: #18201a;
+    margin-top: 7px;
+    overflow: hidden;
 }
 
 .proximity-fill {
     height: 100%;
-    background: var(--green);
+    background: var(--asteroid-color);
+    transition: width 1s linear;
+}
+
+.asteroid.is-moving {
+    transition: transform 240ms ease-out;
+}
+
+.asteroid.is-entering {
+    animation: asteroid-enter 220ms ease-out both;
+}
+
+@keyframes asteroid-enter {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .asteroid.is-moving,
+    .proximity-fill {
+        transition-duration: 0.01ms;
+    }
+
+    .asteroid.is-entering {
+        animation-duration: 0.01ms;
+    }
 }
 
 footer {
