@@ -177,6 +177,10 @@
     white-space: pre-wrap;
 }
 
+.admin-dashboard-status-results {
+    margin-bottom: 0;
+}
+
 .dashboard-button-alarm {
     background: #a92b16;
 }

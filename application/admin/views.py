@@ -2,6 +2,7 @@ from . import admin_bp
 from flask import (
     flash,
     get_flashed_messages,
+    jsonify,
     redirect,
     render_template,
     request,
@@ -33,6 +34,14 @@ import getmac
 from ..modules.chat.helpers import get_ip
 from ..modules.eclss_telemetry.models import EclssEvent
 from ..extensions import socketio
+from ..dashboard.events import get_dashboard_statuses
+
+
+@admin_bp.route("/dashboard-status", methods=["POST"])
+def dashboard_status():
+    if not session.get("admin"):
+        return jsonify({"error": "Přihlášení do Adminu je vyžadováno."}), 403
+    return jsonify({"sessions": get_dashboard_statuses()})
 
 
 @admin_bp.route("/login", methods=["GET", "POST"])

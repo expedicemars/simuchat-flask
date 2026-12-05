@@ -111,6 +111,24 @@ dashboardSocket.on("alarm_state", (state) => {
     applyAlarmState(state);
 });
 
+dashboardSocket.on("dashboard_status_request", (_request, acknowledge) => {
+    if (typeof acknowledge !== "function") {
+        return;
+    }
+
+    const openModules = [
+        ...dashboard.querySelectorAll(".module:not([hidden]) .module-select")
+    ]
+        .map((select) => modules.find((module) => module.url === select.value)?.name)
+        .filter((name) => typeof name === "string");
+
+    if (document.body.classList.contains("alarm-active")) {
+        openModules.push("Sdělení poplachu");
+    }
+
+    acknowledge({ modules: openModules });
+});
+
 const alarmResponse = await fetch("/dashboard/alarm");
 if (!alarmResponse.ok) {
     throw new Error(`Unable to load alarm state: ${alarmResponse.status}`);

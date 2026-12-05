@@ -29,6 +29,7 @@
     <button type="button" class="dashboard-button" data-admin-panel-button="connections" aria-controls="panel-connections" aria-pressed="false">Připojení</button>
     <button type="button" class="dashboard-button" data-admin-panel-button="eclss" aria-controls="panel-eclss" aria-pressed="false">ECLSS</button>
     <button type="button" class="dashboard-button" data-admin-panel-button="alarm" aria-controls="panel-alarm" aria-pressed="false">Poplach</button>
+    <button type="button" class="dashboard-button" data-admin-panel-button="crew-view" aria-controls="panel-crew-view" aria-pressed="false">Co vidí posádka</button>
 </nav>
 
 <main>
@@ -136,6 +137,16 @@
                 <button type="submit" name="start_alarm" value="1" class="dashboard-button dashboard-button-alarm" onclick="return confirm('Opravdu chcete spustit poplach?');">Spustit poplach</button>
             </form>
         {% endif %}
+    </section>
+
+    <section class="admin-card admin-panel" id="panel-crew-view" data-admin-panel="crew-view" hidden>
+        <h2>Co vidí posádka</h2>
+        <p class="admin-help">Vyžádá aktuální seznam modulů od připojených dashboardů. Odpověď může trvat až několik sekund.</p>
+        <div class="admin-actions">
+            <button type="button" id="request-dashboard-status" class="dashboard-button">Zjistit stav</button>
+            <span id="dashboard-status-message" role="status" aria-live="polite">Stav zatím nebyl zjištěn.</span>
+        </div>
+        <ul id="dashboard-status-results" class="admin-dashboard-status-results"></ul>
     </section>
 </main>
 
