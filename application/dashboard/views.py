@@ -1,5 +1,5 @@
 from datetime import datetime
-from flask import render_template
+from flask import render_template, url_for
 from ..simulation_time import get_simulation_start_time
 
 from . import dashboard_bp
@@ -17,7 +17,11 @@ def get_modules():
     modules = [
         {
             "name": module["name"],
-            "url": module["url"]
+            "url": (
+                url_for(f"{module['blueprint'].name}.index")
+                if "blueprint" in module
+                else module["url"]
+            )
         }
         for module in MODULES
     ]

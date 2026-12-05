@@ -7,23 +7,19 @@ from .asteroids import asteroids_bp
 MODULES = [
     {
         "name": "M1 Dokumentace",
-        "blueprint": documentation_bp,
-        "url": "http://localhost:8000/documentation"
+        "blueprint": documentation_bp
     },
     {
         "name": "M2 Chat",
-        "blueprint": chat_bp,
-        "url": "http://localhost:8000/chat"
+        "blueprint": chat_bp
     },
     {
         "name": "M3 Nearby asteroids",
-        "blueprint": asteroids_bp,
-        "url": "http://localhost:8000/asteroids"
+        "blueprint": asteroids_bp
     },
     {
         "name": "M4 ECLSS",
-        "blueprint": eclss_bp,
-        "url": "http://localhost:8000/eclss"
+        "blueprint": eclss_bp
     }
 ]
 

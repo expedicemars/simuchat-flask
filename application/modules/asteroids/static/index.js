@@ -1,5 +1,6 @@
 const SEED = 2026;
-const SIMULATION_DURATION = 100 * 3600;
+const ASTEROID_CYCLE_DURATION = 100 * 3600;
+const MAX_ASTEROID_DURATION = 90;
 const DETECTION_RANGE = 1000;
 
 const container = document.getElementById("asteroids");
@@ -34,10 +35,10 @@ function generateAsteroids() {
     let t = 0;
     let id = 1;
 
-    while (t < SIMULATION_DURATION) {
+    while (t < ASTEROID_CYCLE_DURATION - MAX_ASTEROID_DURATION) {
         t += Math.round(randomBetween(10, 20));
 
-        if (t >= SIMULATION_DURATION) break;
+        if (t >= ASTEROID_CYCLE_DURATION - MAX_ASTEROID_DURATION) break;
 
         const minDistance = randomBetween(50, 950);
         const duration = randomBetween(40, 90);
@@ -64,13 +65,16 @@ const asteroids = generateAsteroids();
 // Calculate asteroid positions at simulation time t
 
 function getState(t) {
+    if (t < 0) return [];
+
+    const timeInCycle = t % ASTEROID_CYCLE_DURATION;
     return asteroids
         .filter(a =>
-            t >= a.spawnTime &&
-            t < a.spawnTime + a.duration
+            timeInCycle >= a.spawnTime &&
+            timeInCycle < a.spawnTime + a.duration
         )
         .map(a => {
-            const age = t - a.spawnTime;
+            const age = timeInCycle - a.spawnTime;
 
             const distance = Math.hypot(
                 a.minDistance,
