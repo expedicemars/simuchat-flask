@@ -167,3 +167,73 @@ iframe {
 .resizing iframe {
     pointer-events: none;
 }
+
+body.alarm-active {
+    --background-color: #321600;
+    --text-color: #ffe66d;
+    background-color: var(--background-color);
+    color: var(--text-color);
+}
+
+.column[hidden],
+.module[hidden] {
+    display: none;
+}
+
+.alarm-active .header,
+.alarm-active .column-header,
+.alarm-active .module-header {
+    border-color: #ff5b35;
+    background-color: #ffeb00;
+    color: #000;
+}
+
+.alarm-active .header .simulation-clock {
+    color: #000;
+}
+
+.alarm-active .dashboard-button {
+    border: 1px solid #ff7b38;
+    background-color: #a92b16;
+    color: #fff1cf;
+}
+
+.alarm-active .dashboard-button:disabled,
+.alarm-active .module-select:disabled {
+    cursor: not-allowed;
+    opacity: .7;
+}
+
+.alarm-active .module-select {
+    border-color: #ff7b38;
+    background-color: #321600;
+    color: #fff1cf;
+}
+
+.alarm-active .gutter {
+    background: #f89433;
+}
+
+.alarm-announcement {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    margin: 1rem;
+    padding: 2rem;
+    border: 12px solid transparent;
+    background:
+        linear-gradient(#ffeb00, #ffeb00) padding-box,
+        repeating-linear-gradient(135deg, #111 0 12px, #ffeb00 12px 24px) border-box;
+    color: #111;
+    font-size: 1.2rem;
+    font-weight: bold;
+    text-align: center;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.alarm-announcement[hidden] {
+    display: none;
+}

@@ -4,6 +4,7 @@ from ..simulation_time import get_simulation_start_time
 
 from . import dashboard_bp
 from ..modules import MODULES
+from ..settings_handling import get_alarm_state
 
 
 @dashboard_bp.route("/")
@@ -29,3 +30,8 @@ def get_simulation_time():
         "start_time": get_simulation_start_time(),
         "server_time": datetime.now().isoformat()
     }
+
+
+@dashboard_bp.route("/dashboard/alarm")
+def get_dashboard_alarm():
+    return get_alarm_state()

@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <script src="{{url_for('dashboard.static', filename='split.min.js')}}"></script>
+    <script src="{{url_for('chat.static', filename='socketio_downloaded.js')}}"></script>
     <link rel="stylesheet" href="{{url_for('dashboard.static', filename='module.css')}}">
     <link rel="stylesheet" href="{{url_for('dashboard.static', filename='index.css')}}">
     <title>ISSEM</title>
@@ -20,7 +21,9 @@
     </div>
 </header>
 
-<div id="dashboard"></div>
+<div id="dashboard">
+    <div id="alarm-announcement" class="alarm-announcement" role="alert" aria-live="assertive" hidden></div>
+</div>
 <script type="module" src="{{url_for('dashboard.static', filename='index.js')}}"></script>
 </body>
 </html>

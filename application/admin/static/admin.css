@@ -157,6 +157,30 @@
     color: #a7e8b3;
 }
 
+.admin-flash-error {
+    border-color: #d84b27;
+    color: #ffd2a8;
+}
+
+.admin-alarm-card {
+    border-color: #d84b27;
+    background: #24100a;
+}
+
+.admin-alarm-card h2,
+.admin-alarm-message {
+    color: #ffd36a;
+}
+
+.admin-alarm-message {
+    max-width: 60rem;
+    white-space: pre-wrap;
+}
+
+.dashboard-button-alarm {
+    background: #a92b16;
+}
+
 @media (max-width: 600px) {
     .admin-page {
         padding: .5rem;

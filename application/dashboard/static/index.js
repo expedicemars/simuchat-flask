@@ -2,9 +2,14 @@ let modules = await fetch("/modules").then((response) => response.json());
 
 const dashboard = document.getElementById("dashboard");
 const simulationTime = document.getElementById("dashboard-simulation-time");
+const alarmAnnouncement = document.getElementById("alarm-announcement");
+let horizontalSplit;
+let currentAlarmState = { active: false, message: "" };
 const emptyDashboardMessage =
     "Není tu žádný sloupec. Přidej ho tlačítkem v hlavičce. Do sloupců můžeš přidávat jednotlivé moduly.";
 const chatModule = modules.find((module) => module.name === "M2 Chat");
+const dashboardSocket = io("/dashboard");
+let receivedAlarmUpdate = false;
 
 if (!chatModule) {
     throw new Error("Chat module is missing from the /modules response.");
@@ -35,8 +40,6 @@ function updateSimulationTime() {
 updateSimulationTime();
 setInterval(updateSimulationTime, 1000);
 
-let horizontalSplit;
-
 const splitOptions = {
     gutterSize: 5,
     minSize: 50,
@@ -47,7 +50,13 @@ const splitOptions = {
 function refreshColumns() {
     horizontalSplit?.destroy();
 
-    const columns = [...dashboard.querySelectorAll(":scope > .column")];
+    const columns = [
+        ...dashboard.querySelectorAll(":scope > .column:not([hidden])")
+    ];
+    if (!alarmAnnouncement.hidden && columns.length > 0) {
+        columns.push(alarmAnnouncement);
+    }
+
     if (columns.length === 0) {
         horizontalSplit = null;
         return;
@@ -57,6 +66,58 @@ function refreshColumns() {
         ...splitOptions,
         direction: "horizontal"
     });
+}
+
+function applyAlarmState(state) {
+    if (typeof state?.active !== "boolean" || typeof state.message !== "string") {
+        console.error("Received an invalid dashboard alarm state.");
+        return;
+    }
+
+    currentAlarmState = state;
+    document.body.classList.toggle("alarm-active", state.active);
+    alarmAnnouncement.hidden = !state.active;
+    alarmAnnouncement.textContent = state.message;
+    document.getElementById("add-column").disabled = state.active;
+
+    for (const column of dashboard.querySelectorAll(":scope > .column")) {
+        const modulesInColumn = [...column.querySelectorAll(":scope .module")];
+        const hasChat = modulesInColumn.some(
+            (panel) => panel.querySelector(".module-select")?.value === chatModule.url
+        );
+
+        for (const panel of modulesInColumn) {
+            const select = panel.querySelector(".module-select");
+            const iframe = panel.querySelector("iframe");
+            const emptyState = panel.querySelector(".module-empty-state");
+            const isChat = select.value === chatModule.url;
+            panel.hidden = state.active && !isChat;
+            select.disabled = state.active;
+            panel.querySelector(".module-header button").disabled = state.active;
+            iframe.hidden = !select.value || (state.active && !isChat);
+            emptyState.hidden = Boolean(select.value) || (state.active && !isChat);
+        }
+
+        column.hidden = state.active && !hasChat;
+        column.querySelector(".add").disabled = state.active;
+        column.querySelector(".remove").disabled = state.active;
+    }
+
+    refreshColumns();
+}
+
+dashboardSocket.on("alarm_state", (state) => {
+    receivedAlarmUpdate = true;
+    applyAlarmState(state);
+});
+
+const alarmResponse = await fetch("/dashboard/alarm");
+if (!alarmResponse.ok) {
+    throw new Error(`Unable to load alarm state: ${alarmResponse.status}`);
+}
+const initialAlarmState = await alarmResponse.json();
+if (!receivedAlarmUpdate) {
+    applyAlarmState(initialAlarmState);
 }
 
 function updateEmptyState(container, itemSelector, stateClass, text, onAction) {
@@ -166,6 +227,7 @@ function addColumn(selectedModule = null) {
             iframe.src = select.value || "about:blank";
             iframe.hidden = !select.value;
             emptyState.hidden = Boolean(select.value);
+            applyAlarmState(currentAlarmState);
         };
 
         panel.querySelector("button").onclick = () => {
@@ -196,6 +258,7 @@ function addColumn(selectedModule = null) {
             select.value = moduleToSelect.url;
             select.onchange();
         }
+        applyAlarmState(currentAlarmState);
     }
 
     column.querySelector(".add").onclick = () => addModule();
@@ -231,3 +294,4 @@ updateEmptyState(
     emptyDashboardMessage,
     addChatColumn
 );
+applyAlarmState(currentAlarmState);

@@ -12,6 +12,7 @@ Cílem projektu je zajistit komunikaci mezi posádkou a organizátory po síti t
 - navštíví IP serveru `/admin` a zadají heslo `hroch314`
 - počítač, který slouží jako server, může použít `127.0.0.1:8000/admin`, po přihlášení je tam vidět IP pro ostatní
 - nastaví jména členů posádky, začátek simulace a další nastavení.
+- v sekci Poplach spustí výstražné sdělení pro dashboardy nebo poplach ukončí; poplach zůstává aktivní i po restartu serveru a chat zůstává dostupný.
 
 ## Kroky pro spuštění
 

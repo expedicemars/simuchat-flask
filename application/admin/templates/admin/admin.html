@@ -28,6 +28,7 @@
     <button type="button" class="dashboard-button" data-admin-panel-button="messages" aria-controls="panel-messages" aria-pressed="false">Zprávy</button>
     <button type="button" class="dashboard-button" data-admin-panel-button="connections" aria-controls="panel-connections" aria-pressed="false">Připojení</button>
     <button type="button" class="dashboard-button" data-admin-panel-button="eclss" aria-controls="panel-eclss" aria-pressed="false">ECLSS</button>
+    <button type="button" class="dashboard-button" data-admin-panel-button="alarm" aria-controls="panel-alarm" aria-pressed="false">Poplach</button>
 </nav>
 
 <main>
@@ -115,6 +116,26 @@
     <section class="admin-card admin-panel" id="panel-eclss" data-admin-panel="eclss" hidden>
         <h2>ECLSS</h2>
         <p>Aktuální počet eventů: <strong>{{ event_count }}</strong></p>
+    </section>
+
+    <section class="admin-card admin-panel admin-alarm-card" id="panel-alarm" data-admin-panel="alarm" hidden>
+        <h2>Poplach</h2>
+        <p class="admin-help">
+            Stav:
+            <strong>{{ "aktivní" if alarm_state.active else "neaktivní" }}</strong>
+        </p>
+        {% if alarm_state.active %}
+            <p class="admin-alarm-message">{{ alarm_state.message }}</p>
+            <form method="post" class="admin-form">
+                <button type="submit" name="stop_alarm" value="1" class="dashboard-button">Ukončit poplach</button>
+            </form>
+        {% else %}
+            <form method="post" class="admin-form">
+                <label for="alarm-message">Sdělení pro posádku</label>
+                <textarea id="alarm-message" name="alarm_message" rows="4" class="admin-textarea" required></textarea>
+                <button type="submit" name="start_alarm" value="1" class="dashboard-button dashboard-button-alarm" onclick="return confirm('Opravdu chcete spustit poplach?');">Spustit poplach</button>
+            </form>
+        {% endif %}
     </section>
 </main>
 

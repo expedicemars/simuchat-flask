@@ -24,12 +24,15 @@ from ..settings_handling import (
     set_last_n,
     get_documentation_html,
     set_documentation_html,
+    get_alarm_state,
+    set_alarm_state,
 )
 from ..modules.chat.models import Message
 from datetime import datetime
 import getmac
 from ..modules.chat.helpers import get_ip
 from ..modules.eclss_telemetry.models import EclssEvent
+from ..extensions import socketio
 
 
 @admin_bp.route("/login", methods=["GET", "POST"])
@@ -65,11 +68,32 @@ def admin():
                 prodleva = get_prodleva(),
                 last_n = get_last_n(),
                 documentation_html = get_documentation_html(),
+                alarm_state = get_alarm_state(),
                 event_count = EclssEvent.query.count(),
                 flash_messages = flash_messages
             )
     else:
-        if request.form.get("save_names"):
+        if request.form.get("start_alarm") is not None:
+            if not session.get("admin"):
+                return redirect(url_for("admin.login"))
+            message = request.form.get("alarm_message", "").strip()
+            if not message:
+                flash("Sdělení poplachu nesmí být prázdné.", "error")
+            else:
+                alarm_state = set_alarm_state(True, message)
+                socketio.emit("alarm_state", alarm_state, namespace="/dashboard")
+                flash("Poplach byl spuštěn.", "success")
+            return redirect(url_for("admin.admin"))
+
+        elif request.form.get("stop_alarm") is not None:
+            if not session.get("admin"):
+                return redirect(url_for("admin.login"))
+            alarm_state = set_alarm_state(False)
+            socketio.emit("alarm_state", alarm_state, namespace="/dashboard")
+            flash("Poplach byl ukončen.", "success")
+            return redirect(url_for("admin.admin"))
+
+        elif request.form.get("save_names"):
             set_jmena_posadky_from_admin(request.form.get("jmena_posadky"))
             flash("Členové posádky byli uloženi.", "success")
             return redirect(url_for("admin.admin"))

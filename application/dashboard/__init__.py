@@ -9,4 +9,4 @@ dashboard_bp = Blueprint(
     static_url_path="/dashboard/static"
 )
 
-from . import views
+from . import views, events

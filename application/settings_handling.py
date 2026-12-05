@@ -121,3 +121,19 @@ def set_documentation_html(documentation_html: str) -> None:
     settings = get_settings()
     settings["documentation_html"] = documentation_html
     set_settings(settings)
+
+
+def get_alarm_state() -> dict[str, bool | str]:
+    settings = get_settings()
+    return {
+        "active": bool(settings["alarm_active"]),
+        "message": settings["alarm_message"]
+    }
+
+
+def set_alarm_state(active: bool, message: str = "") -> dict[str, bool | str]:
+    settings = get_settings()
+    settings["alarm_active"] = active
+    settings["alarm_message"] = message if active else ""
+    set_settings(settings)
+    return get_alarm_state()
