@@ -127,6 +127,25 @@
             <button type="submit" class="dashboard-button dashboard-button-remove" onclick="return confirm('Opravdu obnovit všechny hodnoty ECLSS na nominální?');">Obnovit nominální hodnoty</button>
         </form>
 
+        <section class="admin-subsection">
+            <h3 class="admin-field-title">Rychlý přehled ECLSS příkazů</h3>
+            <div class="admin-event-table-wrapper">
+                <table class="admin-event-table">
+                    <thead>
+                        <tr><th>Příkaz</th><th>Účinek</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for command in eclss_command_reference %}
+                            <tr>
+                                <td><code>{{ command.command }}</code></td>
+                                <td>{{ command.effects | join("; ") }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
         <form method="post" action="{{ url_for('admin.generate_eclss_failures') }}" class="admin-form admin-subsection">
             <h3 class="admin-field-title">Generovat poruchy</h3>
             <p class="admin-help">Frekvence je průměrný počet poruch za hodinu; cooldown je minimální odstup mezi poruchami. Časy jsou místní časy serveru a převedou se na čas simulace. Události v minulosti se ihned promítnou do telemetrie. Poruchy zůstávají aktivní, dokud je posádka neopraví příkazem.</p>

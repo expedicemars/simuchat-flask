@@ -42,7 +42,7 @@ from ..modules.chat.helpers import get_ip
 from ..modules.eclss_telemetry.models import EclssEvent
 from ..extensions import db, socketio
 from ..dashboard.events import get_dashboard_statuses
-from ..modules.eclss_telemetry.definitions import FAILURES, PARAMETERS
+from ..modules.eclss_telemetry.definitions import COMMANDS, FAILURES, PARAMETERS
 from ..simulation_time import get_simulation_time_seconds
 from openpyxl import Workbook
 
@@ -113,6 +113,30 @@ def _parse_local_datetime(value: str, label: str) -> datetime:
 
 def _eclss_event_summary(event: EclssEvent) -> str:
     return str(event.change)
+
+
+def _get_eclss_command_reference() -> list[dict[str, str | list[str]]]:
+    reference = []
+    for command, changes in COMMANDS.items():
+        effects = []
+        for parameter_id, value in changes.items():
+            definition = PARAMETERS[parameter_id]
+            if isinstance(value, bool):
+                formatted_value = str(value).upper()
+            elif isinstance(value, (int, float)):
+                formatted_value = f"{value:g}"
+            else:
+                formatted_value = str(value)
+
+            unit = f" {definition['unit']}" if definition["unit"] else ""
+            effects.append(
+                f"{definition['label']}: {formatted_value}{unit}"
+            )
+        reference.append({
+            "command": command,
+            "effects": effects,
+        })
+    return reference
 
 
 def _get_future_eclss_events() -> list[dict[str, str | int]]:
@@ -360,6 +384,7 @@ def admin():
                     {"key": key, "change": str(change)}
                     for key, change in FAILURES.items()
                 ],
+                eclss_command_reference = _get_eclss_command_reference(),
                 eclss_generation_start = (eclss_now + timedelta(minutes=5)).strftime("%Y-%m-%dT%H:%M"),
                 eclss_generation_end = (eclss_now + timedelta(days=1)).strftime("%Y-%m-%dT%H:%M"),
                 eclss_manual_occurrence = (eclss_now + timedelta(minutes=5)).strftime("%Y-%m-%dT%H:%M"),
