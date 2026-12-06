@@ -121,6 +121,12 @@
         <h2>ECLSS</h2>
         <p>Aktuální počet eventů: <strong>{{ event_count }}</strong></p>
 
+        <form method="post" action="{{ url_for('admin.reset_eclss_nominal') }}" class="admin-form admin-subsection">
+            <h3 class="admin-field-title">Obnovit nominální hodnoty</h3>
+            <p class="admin-help">Zapíše událost, která nastaví všechny hodnoty ECLSS na jejich nominální hodnoty. Historie událostí zůstane zachována.</p>
+            <button type="submit" class="dashboard-button dashboard-button-remove" onclick="return confirm('Opravdu obnovit všechny hodnoty ECLSS na nominální?');">Obnovit nominální hodnoty</button>
+        </form>
+
         <form method="post" action="{{ url_for('admin.generate_eclss_failures') }}" class="admin-form admin-subsection">
             <h3 class="admin-field-title">Generovat poruchy</h3>
             <p class="admin-help">Frekvence je průměrný počet poruch za hodinu; cooldown je minimální odstup mezi poruchami. Časy jsou místní časy serveru a převedou se na čas simulace. Události v minulosti se ihned promítnou do telemetrie. Poruchy zůstávají aktivní, dokud je posádka neopraví příkazem.</p>

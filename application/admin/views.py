@@ -42,7 +42,7 @@ from ..modules.chat.helpers import get_ip
 from ..modules.eclss_telemetry.models import EclssEvent
 from ..extensions import db, socketio
 from ..dashboard.events import get_dashboard_statuses
-from ..modules.eclss_telemetry.definitions import FAILURES
+from ..modules.eclss_telemetry.definitions import FAILURES, PARAMETERS
 from ..simulation_time import get_simulation_time_seconds
 from openpyxl import Workbook
 
@@ -292,6 +292,25 @@ def delete_all_future_eclss_events():
     ).delete(synchronize_session=False)
     db.session.commit()
     flash(f"Smazáno budoucích událostí: {deleted_count}.", "success")
+    return redirect(url_for("admin.admin"))
+
+
+@admin_bp.route("/eclss/reset", methods=["POST"])
+def reset_eclss_nominal():
+    if not session.get("admin"):
+        return redirect(url_for("admin.login"))
+
+    nominal_values = {
+        key: parameter["initial"]
+        for key, parameter in PARAMETERS.items()
+    }
+    db.session.add(EclssEvent(
+        time=get_simulation_time_seconds(),
+        category="manual",
+        change=nominal_values
+    ))
+    db.session.commit()
+    flash("Všechny hodnoty ECLSS byly obnoveny na nominální.", "success")
     return redirect(url_for("admin.admin"))
 
 
