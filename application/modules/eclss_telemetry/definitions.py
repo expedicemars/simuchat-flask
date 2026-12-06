@@ -66,7 +66,6 @@ FAILURES = {
     },
 }
 
-
 COMMANDS = {
     "repogo:true": {
         "pogo": True,

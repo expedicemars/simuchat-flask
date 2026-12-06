@@ -26,6 +26,7 @@
     <button type="button" class="dashboard-button" data-admin-panel-button="simulation" aria-controls="panel-simulation" aria-pressed="true">Simulace</button>
     <button type="button" class="dashboard-button" data-admin-panel-button="documentation" aria-controls="panel-documentation" aria-pressed="false">Dokumentace</button>
     <button type="button" class="dashboard-button" data-admin-panel-button="messages" aria-controls="panel-messages" aria-pressed="false">Zprávy</button>
+    <button type="button" class="dashboard-button" data-admin-panel-button="export" aria-controls="panel-export" aria-pressed="false">Export</button>
     <button type="button" class="dashboard-button" data-admin-panel-button="connections" aria-controls="panel-connections" aria-pressed="false">Připojení</button>
     <button type="button" class="dashboard-button" data-admin-panel-button="eclss" aria-controls="panel-eclss" aria-pressed="false">ECLSS</button>
     <button type="button" class="dashboard-button" data-admin-panel-button="alarm" aria-controls="panel-alarm" aria-pressed="false">Poplach</button>
@@ -82,15 +83,17 @@
         </form>
 
         <form method="post" class="admin-form admin-subsection">
-            <h3 class="admin-field-title">Export všech zpráv</h3>
-            <p class="admin-help">Vygeneruje a stáhne soubor .xlsx.</p>
-            <button type="submit" name="export" value="whatever" class="dashboard-button">Exportovat zprávy</button>
-        </form>
-
-        <form method="post" class="admin-form admin-subsection">
             <h3 class="admin-field-title">Smazat všechny zprávy</h3>
             <p class="admin-help">Smaže všechny zprávy, například před začátkem simulace.</p>
             <button type="submit" name="delete_all" value="whatever" class="dashboard-button" onclick="return confirm('Opravdu chcete smazat všechny zprávy?');">Smazat zprávy</button>
+        </form>
+    </section>
+
+    <section class="admin-card admin-panel" id="panel-export" data-admin-panel="export" hidden>
+        <h2>Export</h2>
+        <p class="admin-help">Stáhne soubor XLSX se třemi listy: zprávy, ECLSS události a nastavení (každá položka JSONu na samostatném řádku).</p>
+        <form method="post" class="admin-form admin-subsection">
+            <button type="submit" name="export" value="all" class="dashboard-button">Exportovat vše</button>
         </form>
     </section>
 
@@ -117,6 +120,73 @@
     <section class="admin-card admin-panel" id="panel-eclss" data-admin-panel="eclss" hidden>
         <h2>ECLSS</h2>
         <p>Aktuální počet eventů: <strong>{{ event_count }}</strong></p>
+
+        <form method="post" action="{{ url_for('admin.generate_eclss_failures') }}" class="admin-form admin-subsection">
+            <h3 class="admin-field-title">Generovat poruchy</h3>
+            <p class="admin-help">Frekvence je průměrný počet poruch za hodinu; cooldown je minimální odstup mezi poruchami. Časy jsou místní časy serveru a převedou se na čas simulace. Události v minulosti se ihned promítnou do telemetrie. Poruchy zůstávají aktivní, dokud je posádka neopraví příkazem.</p>
+            <div class="admin-fields">
+                <label>Začátek<input type="datetime-local" name="start" value="{{ eclss_generation_start }}" required></label>
+                <label>Konec<input type="datetime-local" name="end" value="{{ eclss_generation_end }}" required></label>
+                <label>Frekvence (poruch/h)<input type="number" name="frequency" value="0.2" min="0.01" step="0.01" required></label>
+                <label>Cooldown (min)<input type="number" name="cooldown" value="60" min="0" step="1" required></label>
+            </div>
+            <fieldset class="admin-failure-types">
+                <legend>Typy poruch</legend>
+                {% for failure in failure_options %}
+                    <label><input type="checkbox" name="failure_types" value="{{ failure.key }}" checked> {{ failure.change }}</label>
+                {% endfor %}
+            </fieldset>
+            <button type="submit" class="dashboard-button" onclick="return confirm('Vygenerovat poruchy pro zvolené období?');">Vygenerovat poruchy</button>
+        </form>
+
+        <form method="post" action="{{ url_for('admin.create_manual_eclss_failure') }}" class="admin-form admin-subsection">
+            <h3 class="admin-field-title">Naplánovat konkrétní poruchu</h3>
+            <div class="admin-fields">
+                <label>Typ poruchy
+                    <select name="failure_type" class="admin-input" required>
+                        {% for failure in failure_options %}
+                            <option value="{{ failure.key }}">{{ failure.change }}</option>
+                        {% endfor %}
+                    </select>
+                </label>
+                <label>Čas poruchy<input type="datetime-local" name="occurrence" value="{{ eclss_manual_occurrence }}" required></label>
+            </div>
+            <button type="submit" class="dashboard-button">Naplánovat poruchu</button>
+        </form>
+
+        <section class="admin-subsection">
+            <div class="admin-actions admin-event-list-header">
+                <h3 class="admin-field-title">Budoucí události</h3>
+                <form method="post" action="{{ url_for('admin.delete_all_future_eclss_events') }}">
+                    <button type="submit" class="dashboard-button dashboard-button-remove" onclick="return confirm('Opravdu smazat všechny budoucí ECLSS události?');">Smazat všechny budoucí</button>
+                </form>
+            </div>
+            {% if future_eclss_events %}
+                <div class="admin-event-table-wrapper">
+                    <table class="admin-event-table">
+                        <thead>
+                            <tr><th>Čas</th><th>Zdroj</th><th>Porucha / událost</th><th></th></tr>
+                        </thead>
+                        <tbody>
+                            {% for event in future_eclss_events %}
+                                <tr>
+                                    <td>{{ event.time }}</td>
+                                    <td>{{ event.category }}</td>
+                                    <td>{{ event.summary }}</td>
+                                    <td>
+                                        <form method="post" action="{{ url_for('admin.delete_future_eclss_event', event_id=event.id) }}">
+                                            <button type="submit" class="dashboard-button dashboard-button-remove" onclick="return confirm('Smazat tuto budoucí událost?');">Smazat</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="admin-help">Žádné budoucí události.</p>
+            {% endif %}
+        </section>
     </section>
 
     <section class="admin-card admin-panel admin-alarm-card" id="panel-alarm" data-admin-panel="alarm" hidden>

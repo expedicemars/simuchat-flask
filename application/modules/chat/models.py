@@ -1,7 +1,5 @@
 from .helpers import czech_now, pretty_cas_zpravy
 from ...extensions import db
-from io import BytesIO
-from openpyxl import Workbook
 from ...extensions import socketio
 from ...settings_handling import get_last_n
 
@@ -84,36 +82,6 @@ class Message(db.Model):
         return db.session.scalars(
             db.select(Message).order_by(Message.id)
         ).all()
-    
-    
-    @staticmethod
-    def export_messages() -> BytesIO:
-        messages = Message.get_all()
-
-        wb = Workbook()
-        ws = wb.active
-        ws.title = "messages"
-
-        # Write header
-        ws.append(["id", "category", "datetime", "author", "content", "status"])
-
-        # Write data rows
-        for message in messages:
-            ws.append([
-                message.id,
-                message.category,
-                message.datetime,
-                message.author,
-                message.content,
-                message.status
-            ])
-
-        # Save workbook to a BytesIO stream and return it
-        xlsx_stream = BytesIO()
-        wb.save(xlsx_stream)
-        xlsx_stream.seek(0)
-
-        return xlsx_stream
     
     
     @staticmethod

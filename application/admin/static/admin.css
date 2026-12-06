@@ -131,6 +131,10 @@
     filter: brightness(1.2);
 }
 
+.admin-page .dashboard-button-remove {
+    background: #8d2418;
+}
+
 .admin-subsection {
     margin-top: 1.5rem;
     padding-top: 1rem;
@@ -179,6 +183,48 @@
 
 .admin-dashboard-status-results {
     margin-bottom: 0;
+}
+
+.admin-failure-types label {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    margin: 0 .75rem .5rem 0;
+}
+
+.admin-failure-types input {
+    margin: 0;
+}
+
+.admin-event-list-header {
+    align-items: center;
+    justify-content: space-between;
+}
+
+.admin-event-list-header h3 {
+    margin: 0;
+}
+
+.admin-event-table-wrapper {
+    overflow-x: auto;
+}
+
+.admin-event-table {
+    width: 100%;
+    margin-top: .75rem;
+    border-collapse: collapse;
+}
+
+.admin-event-table th,
+.admin-event-table td {
+    padding: .5rem;
+    border: 1px solid #23442d;
+    text-align: left;
+    vertical-align: top;
+}
+
+.admin-event-table form {
+    margin: 0;
 }
 
 .dashboard-button-alarm {
