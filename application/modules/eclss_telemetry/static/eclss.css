@@ -180,3 +180,17 @@ body {
     transform: scaleX(0);
     transform-origin: left;
 }
+
+#refresh-progress-bar.loading {
+    animation: refresh-progress 5s linear forwards;
+}
+
+@keyframes refresh-progress {
+    from {
+        transform: scaleX(0);
+    }
+
+    to {
+        transform: scaleX(1);
+    }
+}

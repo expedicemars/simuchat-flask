@@ -1,6 +1,5 @@
 const SEED = 2026;
 const ASTEROID_CYCLE_DURATION = 100 * 3600;
-const MAX_ASTEROID_DURATION = 90;
 const DETECTION_RANGE = 1000;
 
 const container = document.getElementById("asteroids");
@@ -35,10 +34,10 @@ function generateAsteroids() {
     let t = 0;
     let id = 1;
 
-    while (t < ASTEROID_CYCLE_DURATION - MAX_ASTEROID_DURATION) {
+    while (t < ASTEROID_CYCLE_DURATION) {
         t += Math.round(randomBetween(10, 20));
 
-        if (t >= ASTEROID_CYCLE_DURATION - MAX_ASTEROID_DURATION) break;
+        if (t >= ASTEROID_CYCLE_DURATION) break;
 
         const minDistance = randomBetween(50, 950);
         const duration = randomBetween(40, 90);
@@ -65,29 +64,31 @@ const asteroids = generateAsteroids();
 // Calculate asteroid positions at simulation time t
 
 function getState(t) {
-    if (t < 0) return [];
+    const timeInCycle =
+        ((t % ASTEROID_CYCLE_DURATION) + ASTEROID_CYCLE_DURATION) %
+        ASTEROID_CYCLE_DURATION;
+    const state = [];
 
-    const timeInCycle = t % ASTEROID_CYCLE_DURATION;
-    return asteroids
-        .filter(a =>
-            timeInCycle >= a.spawnTime &&
-            timeInCycle < a.spawnTime + a.duration
-        )
-        .map(a => {
-            const age = timeInCycle - a.spawnTime;
+    for (const asteroid of asteroids) {
+        const age =
+            (timeInCycle - asteroid.spawnTime + ASTEROID_CYCLE_DURATION) %
+            ASTEROID_CYCLE_DURATION;
+        if (age >= asteroid.duration) continue;
 
-            const distance = Math.hypot(
-                a.minDistance,
-                a.velocity * (age - a.duration / 2)
-            );
+        const distance = Math.hypot(
+            asteroid.minDistance,
+            asteroid.velocity * (age - asteroid.duration / 2)
+        );
 
-            return {
-                id: a.id,
-                distance: Math.round(distance),
-                energy: a.energy,
-                approaching: age < a.duration / 2
-            };
+        state.push({
+            id: asteroid.id,
+            distance: Math.round(distance),
+            energy: asteroid.energy,
+            approaching: age < asteroid.duration / 2
         });
+    }
+
+    return state;
 }
 
 

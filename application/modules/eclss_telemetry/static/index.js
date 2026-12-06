@@ -7,15 +7,14 @@ const commandInput = document.getElementById("command");
 const refreshProgress = document.getElementById("refresh-progress-bar");
 const refreshIntervalMs = 5000;
 
-function startRefreshProgress() {
-    refreshProgress.style.transition = "none";
-    refreshProgress.style.transform = "scaleX(0)";
+function resetRefreshProgress() {
+    refreshProgress.classList.remove("loading");
+    refreshProgress.offsetWidth;
+}
 
-    requestAnimationFrame(() => {
-        refreshProgress.style.transition =
-            `transform ${refreshIntervalMs}ms linear`;
-        refreshProgress.style.transform = "scaleX(1)";
-    });
+function startRefreshProgress() {
+    resetRefreshProgress();
+    refreshProgress.classList.add("loading");
 }
 
 function renderTelemetry(parameters) {
@@ -58,6 +57,8 @@ function renderTelemetry(parameters) {
 }
 
 async function refreshState() {
+    resetRefreshProgress();
+
     try {
         const response = await fetch("/eclss/state", {
             cache: "no-store"
