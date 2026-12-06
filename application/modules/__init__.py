@@ -14,7 +14,7 @@ MODULES = [
         "blueprint": chat_bp
     },
     {
-        "name": "M3 Nearby asteroids",
+        "name": "M3 Blízká tělesa",
         "blueprint": asteroids_bp
     },
     {
