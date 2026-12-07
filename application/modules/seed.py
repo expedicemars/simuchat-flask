@@ -52,6 +52,36 @@ DEFAULT_MODULES = (
         "active": True,
         "for_admin_only": True,
         "order": 60,
+    },
+    {
+        "system_name": "kamery",
+        "display_name": "Kamery",
+        "type": "external",
+        "blueprint": None,
+        "url": "http://kamery.emmc",
+        "active": True,
+        "for_admin_only": True,
+        "order": 70,
+    },
+    {
+        "system_name": "files",
+        "display_name": "Soubory",
+        "type": "external",
+        "blueprint": None,
+        "url": "http://files.emmc",
+        "active": True,
+        "for_admin_only": True,
+        "order": 80,
+    },
+    {
+        "system_name": "grafana",
+        "display_name": "Grafana",
+        "type": "external",
+        "blueprint": None,
+        "url": "http://grafana.emmc",
+        "active": True,
+        "for_admin_only": True,
+        "order": 90,
     }
 )
 
