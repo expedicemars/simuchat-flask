@@ -8,14 +8,22 @@
     <link rel="stylesheet" href="{{url_for('dashboard.static', filename='index.css')}}">
     <title>ISSEM</title>
 </head>
-<body>
+<body data-is-admin="{{ 'true' if is_admin else 'false' }}">
 
 <header class="header">
     <div class="dashboard-title">
         Informační systém simulace Expedice Mars
         <span class="simulation-clock">Simulační čas: <span id="dashboard-simulation-time">-- : -- : --</span></span>
+        {% if is_admin %}
+        <span class="organizer-status">Přihlášen jako organizátor ({{ session.get("name") }})</span>
+        {% endif %}
     </div>
     <div class="header-actions">
+        {% if is_admin %}
+        <form method="post" action="{{ url_for('admin.logout') }}">
+            <button class="dashboard-button" type="submit">Odhlásit</button>
+        </form>
+        {% endif %}
         <button id="toggle-headers" class="dashboard-button" type="button" aria-pressed="false">Skrýt hlavičky</button>
         <button id="add-column" class="dashboard-button" type="button">+ Sloupec</button>
     </div>

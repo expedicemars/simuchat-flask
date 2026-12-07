@@ -145,6 +145,37 @@
     margin: 0;
 }
 
+.admin-module-form {
+    margin-top: .75rem;
+}
+
+.admin-module-form > label[data-module-type-field] {
+    display: flex;
+    flex-direction: column;
+    gap: .25rem;
+}
+
+.admin-module-form > label[data-module-type-field][hidden] {
+    display: none;
+}
+
+.admin-module-instructions,
+.admin-module-field-help {
+    max-width: 60rem;
+    padding-left: 1.5rem;
+    color: #ddd;
+}
+
+.admin-module-instructions li,
+.admin-module-field-help li {
+    margin-bottom: .4rem;
+}
+
+.admin-module-entry small {
+    color: #999;
+    font-weight: normal;
+}
+
 .admin-panel[hidden] {
     display: none;
 }

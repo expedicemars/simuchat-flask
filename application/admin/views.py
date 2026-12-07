@@ -4,8 +4,10 @@ from io import BytesIO
 import json
 import math
 import random
+from urllib.parse import urlsplit
 
 from flask import (
+    abort,
     flash,
     get_flashed_messages,
     jsonify,
@@ -36,6 +38,8 @@ from ..settings_handling import (
     get_alarm_state,
     set_alarm_state,
 )
+from ..modules import INTERNAL_BLUEPRINT_ENDPOINTS
+from ..modules.models import Module
 from ..modules.chat.models import Message
 import getmac
 from ..modules.chat.helpers import get_ip
@@ -45,6 +49,7 @@ from ..dashboard.events import get_dashboard_statuses
 from ..modules.eclss_telemetry.definitions import COMMANDS, FAILURES, PARAMETERS
 from ..simulation_time import get_simulation_time_seconds
 from openpyxl import Workbook
+from sqlalchemy.exc import IntegrityError
 
 MAX_GENERATED_FAILURES = 5000
 
@@ -163,6 +168,138 @@ def _get_future_eclss_events() -> list[dict[str, str | int]]:
         }
         for event in events
     ]
+
+
+def _module_checkbox(form, field: str, default: bool) -> bool:
+    values = form.getlist(field)
+    if not values:
+        return default
+    if any(value not in {"true", "false"} for value in values):
+        raise ValueError("Neplatná hodnota přepínače modulu.")
+    return "true" in values
+
+
+def _module_form_values(form, current: Module) -> dict:
+    protected = current.system_name in {"chat", "admin"}
+    values = {
+        "system_name": form.get("system_name", current.system_name).strip(),
+        "display_name": form.get("display_name", "").strip(),
+        "type": form.get("type", current.type),
+        "active": _module_checkbox(
+            form,
+            "active",
+            current.active
+        ),
+        "for_admin_only": _module_checkbox(
+            form,
+            "for_admin_only",
+            current.for_admin_only
+        ),
+        "order": None,
+    }
+
+    try:
+        values["order"] = int(form.get(
+            "order",
+            str(current.order)
+        ))
+    except ValueError as error:
+        raise ValueError("Pořadí musí být celé číslo.") from error
+
+    if values["type"] == "internal":
+        if form.get("url", "").strip():
+            raise ValueError("Interní modul nesmí mít externí URL.")
+        values["blueprint"] = form.get(
+            "blueprint",
+            current.blueprint if current.type == "internal" else ""
+        ).strip()
+        values["url"] = None
+        if values["blueprint"] not in INTERNAL_BLUEPRINT_ENDPOINTS:
+            raise ValueError("Vyberte podporovaný interní blueprint.")
+        duplicate = Module.query.filter_by(
+            type="internal",
+            blueprint=values["blueprint"]
+        )
+        duplicate = duplicate.filter(Module.id != current.id)
+        if duplicate.first() is not None:
+            raise ValueError("Tento blueprint už používá jiný interní modul.")
+    elif values["type"] == "external":
+        if form.get("blueprint", "").strip():
+            raise ValueError("Externí modul nesmí mít interní blueprint.")
+        values["blueprint"] = None
+        values["url"] = form.get(
+            "url",
+            current.url if current.type == "external" else ""
+        ).strip()
+        try:
+            parsed_url = urlsplit(values["url"])
+            parsed_url.port
+        except ValueError as error:
+            raise ValueError("Externí modul musí mít platnou HTTP nebo HTTPS URL.") from error
+        if parsed_url.scheme not in {"http", "https"} or not parsed_url.hostname:
+            raise ValueError("Externí modul musí mít platnou HTTP nebo HTTPS URL.")
+        if len(values["url"]) > 2048:
+            raise ValueError("URL externího modulu je příliš dlouhá.")
+    else:
+        raise ValueError("Typ modulu musí být internal nebo external.")
+
+    if not values["system_name"] or len(values["system_name"]) > 80:
+        raise ValueError("System name musí obsahovat 1 až 80 znaků.")
+    if not values["display_name"] or len(values["display_name"]) > 150:
+        raise ValueError("Display name musí obsahovat 1 až 150 znaků.")
+
+    duplicate_name = Module.query.filter_by(
+        system_name=values["system_name"]
+    )
+    duplicate_name = duplicate_name.filter(Module.id != current.id)
+    if duplicate_name.first() is not None:
+        raise ValueError("Tento system name už existuje.")
+
+    if protected:
+        expected = {
+            "system_name": current.system_name,
+            "type": "internal",
+            "blueprint": current.system_name,
+            "url": None,
+            "active": True,
+            "for_admin_only": current.system_name == "admin",
+        }
+        for field, expected_value in expected.items():
+            if field not in form:
+                continue
+            supplied = (
+                _module_checkbox(form, field, expected_value)
+                if field in {"active", "for_admin_only"}
+                else form.get(field)
+            )
+            if supplied != expected_value:
+                raise ValueError(
+                    f"Nastavení {current.system_name} je chráněné."
+                )
+        values.update(expected)
+
+    return values
+
+
+def _save_module(current: Module):
+    try:
+        values = _module_form_values(request.form, current)
+    except ValueError as error:
+        flash(str(error), "error")
+        return redirect(url_for("admin.admin"))
+
+    for field, value in values.items():
+        setattr(current, field, value)
+
+    try:
+        db.session.commit()
+    except IntegrityError:
+        db.session.rollback()
+        flash("Modul se stejným system name už existuje.", "error")
+        return redirect(url_for("admin.admin"))
+
+    flash("Modul byl uložen.", "success")
+    return redirect(url_for("admin.admin"))
 
 
 @admin_bp.route("/eclss/generate", methods=["POST"])
@@ -345,27 +482,69 @@ def dashboard_status():
     return jsonify({"sessions": get_dashboard_statuses()})
 
 
+@admin_bp.route("/modules/<int:module_id>/update", methods=["POST"])
+def update_module(module_id: int):
+    module = db.session.get(Module, module_id)
+    if module is None:
+        flash("Modul neexistuje.", "error")
+        return redirect(url_for("admin.admin"))
+    return _save_module(module)
+
+
+@admin_bp.route("/modules/<int:module_id>/delete", methods=["POST"])
+def delete_module(module_id: int):
+    module = db.session.get(Module, module_id)
+    if module is None:
+        flash("Modul neexistuje.", "error")
+    elif module.system_name in {"chat", "admin"}:
+        flash(f"Modul {module.system_name} je chráněný a nelze jej smazat.", "error")
+    else:
+        db.session.delete(module)
+        db.session.commit()
+        flash("Modul byl smazán.", "success")
+    return redirect(url_for("admin.admin"))
+
+
 @admin_bp.route("/login", methods=["GET", "POST"])
 def login():
     if request.method == "GET":
-        return render_template("admin/login.html")
-    else:
-        if request.form.get("heslo") == "hroch314":
-            session["admin"] = True
+        if session.get("admin"):
             return redirect(url_for("admin.admin"))
+        return render_template("admin/login.html")
+
+    if request.form.get("heslo") == "hroch314":
+        name = request.form.get("admin_name", "").strip()
+        session["admin"] = True
+        session["name"] = f"{name}@EMMC" if name else "Admin@EMMC"
+        if request.form.get("mode") == "silent":
+            session["mode"] = "silent"
         else:
-            return redirect(url_for("admin.login"))
-        
+            session.pop("mode", None)
+        return redirect(url_for("dashboard.index"))
+
+    return render_template(
+        "admin/login.html",
+        login_error="Nesprávné heslo."
+    ), 401
+
+
+@admin_bp.route("/logout", methods=["POST"])
+def logout():
+    if not session.get("admin"):
+        abort(403)
+    session.pop("admin", None)
+    session.pop("name", None)
+    session.pop("mode", None)
+    return redirect(url_for("dashboard.index"))
+
 
 @admin_bp.route("/", methods=["GET", "POST"])
 def admin():
     if request.method == "GET":
         if not session.get("admin"):
-            return redirect(url_for("admin.login"))
+            return render_template("admin/login.html")
         else:
             flash_messages = get_flashed_messages(with_categories=True)
-            session.clear()
-            session["admin"] = True
             eclss_now = datetime.now().replace(second=0, microsecond=0)
             return render_template(
                 "admin/admin.html", 
@@ -390,12 +569,15 @@ def admin():
                 eclss_manual_occurrence = (eclss_now + timedelta(minutes=5)).strftime("%Y-%m-%dT%H:%M"),
                 future_eclss_events = _get_future_eclss_events(),
                 event_count = EclssEvent.query.count(),
+                modules = Module.query.order_by(Module.order, Module.id).all(),
+                internal_blueprints = sorted(INTERNAL_BLUEPRINT_ENDPOINTS),
                 flash_messages = flash_messages
             )
     else:
+        if not session.get("admin"):
+            abort(403)
+
         if request.form.get("start_alarm") is not None:
-            if not session.get("admin"):
-                return redirect(url_for("admin.login"))
             message = request.form.get("alarm_message", "").strip()
             if not message:
                 flash("Sdělení poplachu nesmí být prázdné.", "error")
@@ -406,8 +588,6 @@ def admin():
             return redirect(url_for("admin.admin"))
 
         elif request.form.get("stop_alarm") is not None:
-            if not session.get("admin"):
-                return redirect(url_for("admin.login"))
             alarm_state = set_alarm_state(False)
             socketio.emit("alarm_state", alarm_state, namespace="/dashboard")
             flash("Poplach byl ukončen.", "success")
@@ -423,17 +603,6 @@ def admin():
             flash("Dokumentace byla uložena.", "success")
             return redirect(url_for("admin.admin"))
 
-        elif mode := request.form.get("connect_admin"):
-            name = request.form.get("admin_name")
-            if name == "":
-                return redirect(url_for("admin.admin"))
-            else:
-                name = name + "@EMMC"
-                if mode == "silent":
-                    session["mode"] = "silent"
-                session["name"] = name
-                return redirect(url_for("chat.chat"))
-        
         elif request.form.get("datum_btn"):
             set_datetime_zacatku(request_form=request.form.to_dict())
             flash("Čas začátku simulace byl uložen.", "success")
@@ -460,8 +629,6 @@ def admin():
             return redirect(url_for("admin.admin"))
         
         elif request.form.get("export"):
-            if not session.get("admin"):
-                return redirect(url_for("admin.login"))
             export_file = _create_export_workbook()
             filename = f"emmc_export_{datetime.now().strftime('%Y%m%d_%H%M%S')}.xlsx"
             return send_file(

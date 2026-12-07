@@ -3,24 +3,11 @@
 
 <header class="admin-header">
     <h1>Admin sekce EMMC</h1>
-    <a class="dashboard-button" href="{{ url_for('dashboard.index') }}">Zpět do uživatelské sekce</a>
 </header>
 
 {% for category, message in flash_messages %}
     <div class="admin-flash admin-flash-{{ category }}" role="status">{{ message }}</div>
 {% endfor %}
-
-<section class="admin-card admin-chat-access">
-    <h2>Vstup do chatu</h2>
-    <form method="post" class="admin-form">
-        <label for="admin_name">Jméno komunikujícího admina</label>
-        <input id="admin_name" type="text" name="admin_name" class="admin-input">
-        <div class="admin-actions">
-            <button type="submit" class="dashboard-button" name="connect_admin" value="whatever">Připojit se</button>
-            <button type="submit" class="dashboard-button" name="connect_admin" value="silent">Připojit se potichu</button>
-        </div>
-    </form>
-</section>
 
 <nav class="admin-navigation" aria-label="Admin sekce">
     <button type="button" class="dashboard-button" data-admin-panel-button="simulation" aria-controls="panel-simulation" aria-pressed="true">Simulace</button>
@@ -31,6 +18,7 @@
     <button type="button" class="dashboard-button" data-admin-panel-button="eclss" aria-controls="panel-eclss" aria-pressed="false">ECLSS</button>
     <button type="button" class="dashboard-button" data-admin-panel-button="alarm" aria-controls="panel-alarm" aria-pressed="false">Poplach</button>
     <button type="button" class="dashboard-button" data-admin-panel-button="crew-view" aria-controls="panel-crew-view" aria-pressed="false">Co vidí posádka</button>
+    <button type="button" class="dashboard-button" data-admin-panel-button="modules" aria-controls="panel-modules" aria-pressed="false">Moduly</button>
 </nav>
 
 <main>
@@ -242,6 +230,80 @@
             <span id="dashboard-status-message" role="status" aria-live="polite">Stav zatím nebyl zjištěn.</span>
         </div>
         <ul id="dashboard-status-results" class="admin-dashboard-status-results"></ul>
+    </section>
+
+    <section class="admin-card admin-panel" id="panel-modules" data-admin-panel="modules" hidden>
+        <h2>Moduly</h2>
+        <p class="admin-help">Konfigurace se načte při obnovení dashboardu. Chat a admin sekce jsou povinné systémové moduly.</p>
+        <h3 class="admin-field-title">Přidání modulu</h3>
+        <ul class="admin-module-instructions">
+            <li>Interní modul: umístěte jeho kód, šablony a statické soubory pod <code>application/modules/&lt;název&gt;/</code>, implementujte Flask blueprint a vstupní endpoint a zaregistrujte je v <code>application/modules/__init__.py</code> v <code>INTERNAL_BLUEPRINTS</code> a <code>INTERNAL_BLUEPRINT_ENDPOINTS</code>.</li>
+            <li>Externí modul: připravte jeho URL; Flask blueprint nepotřebuje.</li>
+            <li>Oba typy přidejte jako záznam do <code>DEFAULT_MODULES</code> v <code>application/modules/seed.py</code> s novým <code>system_name</code> a odpovídajícím typem, blueprintem nebo URL.</li>
+            <li>Spusťte <code>docker compose up -d --build</code>. Při startu se nové záznamy zavedou do databáze a záznamy odebrané z <code>DEFAULT_MODULES</code> se z databáze smažou. Samotný soubor bez registrace a záznamu v seedu modul nepřidá.</li>
+        </ul>
+
+        <h3 class="admin-field-title">Význam polí</h3>
+        <ul class="admin-module-field-help">
+            <li><strong>System name:</strong> jedinečný stabilní identifikátor používaný aplikací.</li>
+            <li><strong>Display name:</strong> název zobrazovaný posádce a organizátorům.</li>
+            <li><strong>Typ:</strong> <code>internal</code> používá registrovaný blueprint; <code>external</code> otevírá externí URL.</li>
+            <li><strong>Blueprint:</strong> již implementovaný interní blueprint; jeden blueprint může používat jen jeden modul.</li>
+            <li><strong>URL:</strong> adresa externího modulu s protokolem HTTP nebo HTTPS.</li>
+            <li><strong>Aktivní:</strong> aktivní modul se nabízí na dashboardu; neaktivní interní modul nelze otevřít ani přímou adresou.</li>
+            <li><strong>Pouze pro organizátory:</strong> skryje modul posádce a u interního modulu zablokuje i přímý přístup.</li>
+            <li><strong>Pořadí:</strong> číselné pořadí v nabídce dashboardu; nižší číslo se zobrazí dříve.</li>
+        </ul>
+
+        {% for module in modules %}
+            {% set protected = module.system_name in ["chat", "admin"] %}
+            <section class="admin-subsection admin-module-entry">
+                <h3 class="admin-field-title">{{ module.display_name }} <small>({{ module.system_name }})</small></h3>
+                <form method="post" action="{{ url_for('admin.update_module', module_id=module.id) }}" class="admin-form admin-module-form" data-module-form>
+                    <div class="admin-fields">
+                        <label>System name
+                            <input name="system_name" class="admin-input" value="{{ module.system_name }}" maxlength="80" {% if protected %}readonly{% endif %} required>
+                        </label>
+                        <label>Display name
+                            <input name="display_name" class="admin-input" value="{{ module.display_name }}" maxlength="150" required>
+                        </label>
+                        <label>Typ
+                            <select name="type" class="admin-input" data-module-type-control {% if protected %}disabled{% endif %}>
+                                <option value="internal" {% if module.type == "internal" %}selected{% endif %}>internal</option>
+                                <option value="external" {% if module.type == "external" %}selected{% endif %}>external</option>
+                            </select>
+                        </label>
+                        <label>Pořadí<input type="number" name="order" class="admin-input" value="{{ module.order }}" required></label>
+                    </div>
+                    <label data-module-type-field="internal" {% if module.type != "internal" %}hidden{% endif %}>Blueprint
+                        <select name="blueprint" class="admin-input" {% if protected %}disabled{% endif %}>
+                            {% for blueprint in internal_blueprints %}
+                                <option value="{{ blueprint }}" {% if module.blueprint == blueprint %}selected{% endif %}>{{ blueprint }}</option>
+                            {% endfor %}
+                        </select>
+                    </label>
+                    <label data-module-type-field="external" {% if module.type != "external" %}hidden{% endif %}>URL
+                        <input type="url" name="url" class="admin-input" value="{{ module.url or '' }}" maxlength="2048" {% if protected %}disabled{% endif %}>
+                    </label>
+                    <label>
+                        {% if not protected %}<input type="hidden" name="active" value="false">{% endif %}
+                        <input type="checkbox" name="active" value="true" {% if module.active %}checked{% endif %} {% if protected %}disabled{% endif %}>
+                        Aktivní
+                    </label>
+                    <label>
+                        {% if not protected %}<input type="hidden" name="for_admin_only" value="false">{% endif %}
+                        <input type="checkbox" name="for_admin_only" value="true" {% if module.for_admin_only %}checked{% endif %} {% if protected %}disabled{% endif %}>
+                        Pouze pro organizátory
+                    </label>
+                    <div class="admin-actions">
+                        <button type="submit" class="dashboard-button">Uložit</button>
+                        {% if not protected %}
+                            <button type="submit" formaction="{{ url_for('admin.delete_module', module_id=module.id) }}" formmethod="post" class="dashboard-button dashboard-button-remove" onclick="return confirm('Opravdu smazat tento modul?');">Smazat</button>
+                        {% endif %}
+                    </div>
+                </form>
+            </section>
+        {% endfor %}
     </section>
 </main>
 

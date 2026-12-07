@@ -9,11 +9,13 @@ Cílem projektu je zajistit komunikaci mezi posádkou a organizátory po síti t
 
 ### Organizátoři
 
-- navštíví IP serveru `/admin` a zadají heslo `hroch314`
-- počítač, který slouží jako server, může použít `127.0.0.1:8000/admin`, po přihlášení je tam vidět IP pro ostatní
+- navštíví IP serveru `/admin` a zadají heslo `hroch314`; jméno pro chat je volitelné (bez něj se použije `Admin@EMMC`) a lze zvolit tiché připojení
+- po přihlášení používají společný dashboard; chat i Admin sekce jsou dostupné jako jeho moduly a odhlášení je v hlavičce dashboardu
+- počítač, který slouží jako server, může použít `127.0.0.1:8000/admin`; po přihlášení otevře modul Admin sekce na dashboardu a uvidí IP pro ostatní
 - nastaví jména členů posádky, začátek simulace a další nastavení.
 - v sekci Poplach spustí výstražné sdělení pro dashboardy nebo poplach ukončí; poplach zůstává aktivní i po restartu serveru a chat zůstává dostupný.
 - v kartě Co vidí posádka může na vyžádání zjistit otevřené moduly na připojených dashboardech.
+- v panelu Moduly mohou upravovat, aktivovat a řadit dostupné moduly. Nový modul se přidává v souborech `application/modules/__init__.py` a `application/modules/seed.py`; po `docker compose up -d --build` jej aplikace při startu zavede do databáze. Změny konfigurace se projeví po obnovení dashboardu.
 
 ## Kroky pro spuštění
 
@@ -42,6 +44,8 @@ Nemám windows, prosím odzkoušet a doplnit sem / říct Pípovi
     - `docker compose up -d --build`
 
 Databáze zpráv je uložená v `instance/database.db` a složka `instance` je připojená z hostitele do kontejneru. Proto ji `git pull` ani nové sestavení kontejneru tímto příkazem nesmaže. Složka `instance` není součástí Gitu; zálohuj ji samostatně.
+
+Při startu aplikace se chybějící výchozí moduly automaticky vloží do databáze. Jejich vlastní nastavení a deaktivace zůstávají zachované při restartu; záznamy, které už nejsou v `DEFAULT_MODULES`, se při startu z databáze odstraní.
 
 Aplikace používá místní čas serveru. Docker image je nastavený na `Europe/Prague`; při spuštění mimo Docker musí být místní časové pásmo nastavené na hostitelském systému.
 

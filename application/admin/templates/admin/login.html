@@ -7,9 +7,18 @@
 </header>
 
 <section class="admin-card">
-    <form method="post" class="admin-form" autocomplete="off">
+    {% if login_error %}
+        <div class="admin-flash admin-flash-error" role="alert">{{ login_error }}</div>
+    {% endif %}
+    <form method="post" action="{{ url_for('admin.login') }}" target="_top" class="admin-form" autocomplete="off">
+        <label for="admin-name">Jméno (libovolné, pouze pro účely chatu)</label>
+        <input id="admin-name" type="text" name="admin_name" class="admin-input" autocomplete="name">
         <label for="admin-password">Heslo</label>
         <input id="admin-password" type="password" name="heslo" class="admin-input" autocomplete="off">
+        <label>
+            <input type="checkbox" name="mode" value="silent">
+            Připojit se k chatu potichu
+        </label>
         <button type="submit" class="dashboard-button">Vstoupit</button>
     </form>
 </section>

@@ -3,11 +3,12 @@ let modules = await fetch("/modules").then((response) => response.json());
 const dashboard = document.getElementById("dashboard");
 const simulationTime = document.getElementById("dashboard-simulation-time");
 const alarmAnnouncement = document.getElementById("alarm-announcement");
+const isAdmin = document.body.dataset.isAdmin === "true";
 let horizontalSplit;
 let currentAlarmState = { active: false, message: "" };
 const emptyDashboardMessage =
     "Není tu žádný sloupec. Přidej ho tlačítkem v hlavičce. Do sloupců můžeš přidávat jednotlivé moduly.";
-const chatModule = modules.find((module) => module.name === "M2 Chat");
+const chatModule = modules.find((module) => module.system_name === "chat");
 const dashboardSocket = io("/dashboard");
 let receivedAlarmUpdate = false;
 
@@ -78,27 +79,42 @@ function applyAlarmState(state) {
     document.body.classList.toggle("alarm-active", state.active);
     alarmAnnouncement.hidden = !state.active;
     alarmAnnouncement.textContent = state.message;
+    if (isAdmin) {
+        refreshColumns();
+        return;
+    }
+
     document.getElementById("add-column").disabled = state.active;
 
     for (const column of dashboard.querySelectorAll(":scope > .column")) {
         const modulesInColumn = [...column.querySelectorAll(":scope .module")];
         const hasChat = modulesInColumn.some(
-            (panel) => panel.querySelector(".module-select")?.value === chatModule.url
+            (panel) => panel.querySelector(".module-select")?.value === chatModule.system_name
+        );
+        const hasUnselectedModule = modulesInColumn.some(
+            (panel) => !panel.querySelector(".module-select")?.value
         );
 
         for (const panel of modulesInColumn) {
             const select = panel.querySelector(".module-select");
             const iframe = panel.querySelector("iframe");
             const emptyState = panel.querySelector(".module-empty-state");
-            const isChat = select.value === chatModule.url;
-            panel.hidden = state.active && !isChat;
-            select.disabled = state.active;
+            const isChat = select.value === chatModule.system_name;
+            const canSelectChatDuringAlarm = state.active && !select.value;
+            panel.hidden = state.active && !isChat && !canSelectChatDuringAlarm;
+            for (const option of select.options) {
+                option.disabled = state.active
+                    && option.value !== ""
+                    && option.value !== chatModule.system_name;
+            }
+            select.disabled = state.active && !canSelectChatDuringAlarm;
             panel.querySelector(".module-header button").disabled = state.active;
             iframe.hidden = !select.value || (state.active && !isChat);
-            emptyState.hidden = Boolean(select.value) || (state.active && !isChat);
+            emptyState.hidden = Boolean(select.value)
+                || (state.active && !isChat && !canSelectChatDuringAlarm);
         }
 
-        column.hidden = state.active && !hasChat;
+        column.hidden = state.active && !hasChat && !hasUnselectedModule;
         column.querySelector(".add").disabled = state.active;
         column.querySelector(".remove").disabled = state.active;
     }
@@ -119,7 +135,7 @@ dashboardSocket.on("dashboard_status_request", (_request, acknowledge) => {
     const openModules = [
         ...dashboard.querySelectorAll(".module:not([hidden]) .module-select")
     ]
-        .map((select) => modules.find((module) => module.url === select.value)?.name)
+        .map((select) => modules.find((module) => module.system_name === select.value)?.display_name)
         .filter((name) => typeof name === "string");
 
     if (document.body.classList.contains("alarm-active")) {
@@ -176,7 +192,7 @@ toggleHeadersButton.onclick = () => {
     toggleHeadersButton.setAttribute("aria-pressed", String(headersHidden));
 };
 
-function addColumn(selectedModule = null) {
+function addColumn(selectedModule = null, addEmptyModule = false) {
     const column = document.createElement("div");
     column.className = "column";
 
@@ -224,27 +240,33 @@ function addColumn(selectedModule = null) {
         panel.innerHTML = `
             <header class="module-header">
                 <select class="module-select">
-                    <option value="">Vyber modul</option>
-                    ${modules
-                        .map(
-                            (module) =>
-                                `<option value="${module.url}">${module.name}</option>`
-                        )
-                        .join("")}
                 </select>
                 <button class="dashboard-button dashboard-button-remove">- Modul</button>
             </header>
             <div class="empty-state module-empty-state">Vyber modul výše.</div>
-            <iframe hidden scrolling="auto"></iframe>
+            <iframe sandbox="allow-scripts allow-forms allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-downloads allow-modals" hidden scrolling="auto"></iframe>
         `;
 
         const select = panel.querySelector("select");
         const iframe = panel.querySelector("iframe");
         const emptyState = panel.querySelector(".module-empty-state");
+        const defaultOption = document.createElement("option");
+        defaultOption.value = "";
+        defaultOption.textContent = "Vyber modul";
+        select.appendChild(defaultOption);
+        for (const module of modules) {
+            const option = document.createElement("option");
+            option.value = module.system_name;
+            option.textContent = module.display_name;
+            select.appendChild(option);
+        }
         select.onchange = () => {
-            iframe.src = select.value || "about:blank";
-            iframe.hidden = !select.value;
-            emptyState.hidden = Boolean(select.value);
+            const selectedModule = modules.find(
+                (module) => module.system_name === select.value
+            );
+            iframe.src = selectedModule?.url || "about:blank";
+            iframe.hidden = !selectedModule;
+            emptyState.hidden = Boolean(selectedModule);
             applyAlarmState(currentAlarmState);
         };
 
@@ -273,7 +295,7 @@ function addColumn(selectedModule = null) {
         refreshModules();
 
         if (moduleToSelect) {
-            select.value = moduleToSelect.url;
+            select.value = moduleToSelect.system_name;
             select.onchange();
         }
         applyAlarmState(currentAlarmState);
@@ -298,6 +320,8 @@ function addColumn(selectedModule = null) {
 
     if (selectedModule) {
         addModule(selectedModule);
+    } else if (addEmptyModule) {
+        addModule();
     }
 }
 
@@ -305,11 +329,4 @@ function addChatColumn() {
     addColumn(chatModule);
 }
 
-updateEmptyState(
-    dashboard,
-    ":scope > .column",
-    "dashboard-empty-state",
-    emptyDashboardMessage,
-    addChatColumn
-);
-applyAlarmState(currentAlarmState);
+addColumn(null, true);

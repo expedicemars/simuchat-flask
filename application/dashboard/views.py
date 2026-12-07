@@ -1,31 +1,42 @@
 from datetime import datetime
-from flask import render_template, url_for
+from flask import render_template, session, url_for
 from ..simulation_time import get_simulation_start_time
 
 from . import dashboard_bp
-from ..modules import MODULES
+from ..modules import INTERNAL_BLUEPRINT_ENDPOINTS
+from ..modules.models import Module
 from ..settings_handling import get_alarm_state
 
 
 @dashboard_bp.route("/")
 def index():
-    return render_template("dashboard/index.html")
+    return render_template(
+        "dashboard/index.html",
+        is_admin=bool(session.get("admin"))
+    )
 
 
 @dashboard_bp.route("/modules")
 def get_modules():
-    modules = [
+    query = Module.query.filter_by(active=True)
+    if not session.get("admin"):
+        query = query.filter_by(for_admin_only=False)
+
+    modules = query.order_by(Module.order, Module.id).all()
+    return [
         {
-            "name": module["name"],
+            "id": module.id,
+            "system_name": module.system_name,
+            "display_name": module.display_name,
             "url": (
-                url_for(f"{module['blueprint'].name}.index")
-                if "blueprint" in module
-                else module["url"]
-            )
+                url_for(INTERNAL_BLUEPRINT_ENDPOINTS[module.blueprint])
+                if module.type == "internal"
+                else module.url
+            ),
+            "for_admin_only": module.for_admin_only,
         }
-        for module in MODULES
+        for module in modules
     ]
-    return modules
 
 
 @dashboard_bp.route("/dashboard/simulation-time")

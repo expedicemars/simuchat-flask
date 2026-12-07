@@ -38,6 +38,15 @@ body {
     gap: 4px;
 }
 
+.header-actions form {
+    margin: 0;
+}
+
+.organizer-status {
+    font-size: .9rem;
+    white-space: nowrap;
+}
+
 .panel-headers-hidden .column-header,
 .panel-headers-hidden .module-header {
     display: none;

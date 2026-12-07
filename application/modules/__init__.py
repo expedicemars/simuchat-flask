@@ -4,27 +4,22 @@ from .eclss_telemetry import eclss_bp
 from .asteroids import asteroids_bp
 
 
-MODULES = [
-    {
-        "name": "M1 Dokumentace",
-        "blueprint": documentation_bp
-    },
-    {
-        "name": "M2 Chat",
-        "blueprint": chat_bp
-    },
-    {
-        "name": "M3 Blízká tělesa",
-        "blueprint": asteroids_bp
-    },
-    {
-        "name": "M4 ECLSS",
-        "blueprint": eclss_bp
-    }
-]
+INTERNAL_BLUEPRINT_ENDPOINTS = {
+    "documentation": "documentation.index",
+    "chat": "chat.chat",
+    "asteroids": "asteroids.index",
+    "eclss": "eclss.index",
+    "admin": "admin.admin",
+}
+
+INTERNAL_BLUEPRINTS = {
+    "documentation": documentation_bp,
+    "chat": chat_bp,
+    "asteroids": asteroids_bp,
+    "eclss": eclss_bp,
+}
 
 
-def register_modules(app):
-    for module in MODULES:
-        if "blueprint" in module: # když to vede na externí odkaz
-            app.register_blueprint(module["blueprint"])
+def register_modules(app) -> None:
+    for blueprint in INTERNAL_BLUEPRINTS.values():
+        app.register_blueprint(blueprint)

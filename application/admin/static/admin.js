@@ -4,6 +4,27 @@ const panelButtons = [
 const panels = [...document.querySelectorAll("[data-admin-panel]")];
 const activePanelStorageKey = "emmc-admin-active-panel";
 
+document.querySelectorAll("[data-module-form]").forEach(form => {
+    const typeControl = form.querySelector("[data-module-type-control]");
+    if (!typeControl) {
+        return;
+    }
+
+    const updateTypeFields = () => {
+        form.querySelectorAll("[data-module-type-field]").forEach(field => {
+            const enabled = field.dataset.moduleTypeField === typeControl.value;
+            field.hidden = !enabled;
+            field.querySelectorAll("input, select").forEach(control => {
+                control.disabled = !enabled;
+                control.required = enabled;
+            });
+        });
+    };
+
+    typeControl.addEventListener("change", updateTypeFields);
+    updateTypeFields();
+});
+
 function showPanel(panelName) {
     panels.forEach(panel => {
         panel.hidden = panel.dataset.adminPanel !== panelName;
@@ -61,7 +82,7 @@ dashboardStatusButton.addEventListener("click", async () => {
             const modules = session.responded
                 ? (session.modules.length ? session.modules.join(", ") : "Žádné moduly")
                 : "Neodpověděl";
-            item.textContent = `${session.session}: ${modules}`;
+            item.textContent = `${session.session} (${session.role}): ${modules}`;
             dashboardStatusResults.appendChild(item);
         }
     } catch (error) {

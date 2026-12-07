@@ -1,16 +1,16 @@
 from eventlet.greenpool import GreenPool
-from flask import request
+from flask import request, session
 from socketio.exceptions import TimeoutError as SocketIOTimeoutError
 
 from ..extensions import socketio
 from ..settings_handling import get_alarm_state
 
-connected_dashboard_sessions: dict[str, None] = {}
+connected_dashboard_sessions: dict[str, bool] = {}
 
 
 @socketio.on("connect", namespace="/dashboard")
 def connect_dashboard(auth=None):
-    connected_dashboard_sessions[request.sid] = None
+    connected_dashboard_sessions[request.sid] = bool(session.get("admin"))
     socketio.emit(
         "alarm_state",
         get_alarm_state(),
@@ -25,12 +25,12 @@ def disconnect_dashboard():
 
 
 def get_dashboard_statuses() -> list[dict[str, object]]:
-    session_ids = list(connected_dashboard_sessions)
-    if not session_ids:
+    connected_sessions = list(connected_dashboard_sessions.items())
+    if not connected_sessions:
         return []
 
-    def query_session(session_data: tuple[int, str]) -> dict[str, object]:
-        session_number, session_id = session_data
+    def query_session(session_data: tuple[int, tuple[str, bool]]) -> dict[str, object]:
+        session_number, (session_id, is_admin) = session_data
         try:
             response = socketio.call(
                 "dashboard_status_request",
@@ -48,9 +48,10 @@ def get_dashboard_statuses() -> list[dict[str, object]]:
         )
         return {
             "session": f"Dashboard {session_number}",
+            "role": "organizátor" if is_admin else "posádka",
             "responded": responded,
             "modules": modules if responded else []
         }
 
-    pool = GreenPool(size=len(session_ids))
-    return list(pool.imap(query_session, enumerate(session_ids, start=1)))
+    pool = GreenPool(size=len(connected_sessions))
+    return list(pool.imap(query_session, enumerate(connected_sessions, start=1)))
