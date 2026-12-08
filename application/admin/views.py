@@ -49,9 +49,16 @@ from ..dashboard.events import get_dashboard_statuses
 from ..modules.eclss_telemetry.definitions import COMMANDS, FAILURES, PARAMETERS
 from ..simulation_time import get_simulation_time_seconds
 from openpyxl import Workbook
+from openpyxl.cell.cell import ILLEGAL_CHARACTERS_RE
 from sqlalchemy.exc import IntegrityError
 
 MAX_GENERATED_FAILURES = 5000
+
+
+def sanitize_excel(value):
+    if isinstance(value, str):
+        return ILLEGAL_CHARACTERS_RE.sub("", value)
+    return value
 
 
 def _create_export_workbook() -> BytesIO:
@@ -62,12 +69,14 @@ def _create_export_workbook() -> BytesIO:
     messages_sheet.append(["id", "category", "datetime", "author", "content", "status"])
     for message in Message.get_all():
         messages_sheet.append([
-            message.id,
-            message.category,
-            message.datetime,
-            message.author,
-            message.content,
-            message.status,
+            sanitize_excel(value) for value in [
+                message.id,
+                message.category,
+                message.datetime,
+                message.author,
+                message.content,
+                message.status,
+            ]
         ])
 
     eclss_sheet = workbook.create_sheet("ECLSS")
@@ -81,19 +90,23 @@ def _create_export_workbook() -> BytesIO:
     events = EclssEvent.query.order_by(EclssEvent.time, EclssEvent.id).all()
     for event in events:
         eclss_sheet.append([
-            event.id,
-            event.time,
-            event.category,
-            json.dumps(event.change, ensure_ascii=False),
-            event.command,
+            sanitize_excel(value) for value in [
+                event.id,
+                event.time,
+                event.category,
+                json.dumps(event.change, ensure_ascii=False),
+                event.command,
+            ]
         ])
 
     settings_sheet = workbook.create_sheet("Settings")
     settings_sheet.append(["setting", "value"])
     for key, value in get_settings().items():
         settings_sheet.append([
-            key,
-            json.dumps(value, ensure_ascii=False),
+            sanitize_excel(export_value) for export_value in [
+                key,
+                json.dumps(value, ensure_ascii=False),
+            ]
         ])
 
     xlsx_stream = BytesIO()
